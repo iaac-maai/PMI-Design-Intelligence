@@ -1,88 +1,80 @@
-# Component outputs and connections
+# Component guide (V05)
 
-The screenshots in the [README](../README.md) show one working configuration. Open the [V03 canvas](../grasshopper/PMI_Design_Intelligence_V03.gh) to inspect the wires. Every component also has the standard Python **out** port for console messages. Connect it to a Panel for diagnostics.
+Open [PMI_Design_Intelligence_V05.gh](../grasshopper/PMI_Design_Intelligence_V05.gh) to see a working canvas. Each component shows only its essential ports. Advanced ports are read when they exist: zoom in on the component, click **⊕** and type the exact name.
+
+```mermaid
+flowchart TD
+  P["IFC path (File Path or Panel)"] --> E["Design Impact Engine"]
+  S["Selection panel + GrowMm slider"] --> E
+  P --> O["Multi-Objective Design Optimizer"]
+  R["Selection, GrowValues, Run, SelectedScenario"] --> O
+  E -->|Payload → input 0| F["Stream Filter"]
+  O -->|SelectedPayload → input 1| F
+  F --> H["Construction Impact Heatmap"]
+  H -->|draws in the viewport| V["Meshes, labels, legend"]
+  H -->|Legend| L["Panel"]
+```
+
+Set the Stream Filter gate to **0** to show the slider design, or to **1** to show the selected optimizer variant. Keep the Grasshopper preview of the Engine and the Optimizer **off**, otherwise their geometry is drawn a second time.
 
 ## Design Impact Engine
 
-Connect the toolkit directory Panel to **Toolkit**, a slider in millimetres to both **ColumnXmm** and **ColumnYmm**, and a Panel containing `{}` to **Parameters**. Separate sliders allow rectangular columns.
+![Design Impact Engine on the canvas: IFC panel (empty, so the sample frame is used), Selection IfcColumn, GrowMm slider 100, and the Summary panel](figures/v05/component-engine.png)
 
-| Output | Meaning | Destination |
-| --- | --- | --- |
-| Direct | Breps of directly changed members | Custom Preview with a red material |
-| Indirect | Breps of indirectly affected members | Separate Custom Preview with amber material |
-| Unchanged | Breps of unchanged members | Separate Custom Preview with green material |
-| ContactMarkers | Points on unchanged members with changed contacts | Point preview |
-| Payload | JSON comparing the reference and slider design | Stream Filter input 0 or Heatmap Payload |
-| Summary | Gross and net volumes and classification by member ID | Panel |
+| Input | Default | Meaning |
+|---|---|---|
+| `IFC` | sample frame | Path to an `.ifc` file. Relative paths are resolved from the `.gh` folder. |
+| `Selection` | `IfcColumn` | IFC class, readable IDs (`C01, B02`), GlobalId, or `all`. Several values can be separated by commas. |
+| `GrowMm` | 0 | Every side of the selection moves outwards by this many millimetres, in plan. Values from −2000 to 2000. |
+| `Toolkit` *(advanced)* | auto | Toolkit folder, needed only if auto-discovery fails |
+| `Revised` *(advanced)* | none | Second IFC file. Compares the two files by GlobalId and ignores `Selection` and `GrowMm`. |
+| `Axes` *(advanced)* | `xy` | `xyz` also grows the height |
+| `Types` *(advanced)* | structural classes | IFC classes to read, e.g. `IfcColumn, IfcBeam, IfcSlab, IfcBuildingElementProxy` |
+
+| Output | Meaning |
+|---|---|
+| `Payload` | JSON comparison (`pmi.design_geometry.v1`) with meshes, for the Heatmap |
+| `Summary` | Source file, element count, net change, classification counts and the 25 largest changes |
+
+The message bar shows `Net +3.750 m³ | 6 direct | 7 indirect`.
 
 ## Construction Impact Heatmap
 
-Wire **Geometry / Materials** to **G / M** on one Custom Preview. Use a separate preview for each overlay pair: **ContactMarks / ContactMaterial**, **GhostGeometry / GhostMaterial**, and **HighlightGeometry / HighlightMaterial**. Connect **LabelPoints / LabelText** to **L / T** on Text Tag 3D. Connect **Legend** to a Panel. **Colors** and **ElementIDs** follow the same element order as **Geometry**.
+![Construction Impact Heatmap on the canvas: Payload from the Stream Filter, Mode slider, Highlight panel, and the Legend panel](figures/v05/component-heatmap.png)
 
-### Inputs
-
-| Exact name | Type hint | Default if unwired |
+| Input | Default | Meaning |
 |---|---|---|
-| `Toolkit` | Text / str | Required, absolute toolkit path |
-| `Payload` | Text / str | Required, GH2 JSON |
-| `Mode` | Integer / int | 0 |
-| `ShowLabels` | Boolean / bool | True |
-| `ShowLegend` | Boolean / bool | True |
-| `ShowContacts` | Boolean / bool | True |
-| `Transparency` | Float / float | 0.15, where 0 is opaque and 1 is transparent |
-| `Filter` | Text / str | All IDs. Enter comma-separated PMI IDs to restrict the preview. |
-| `Highlight` | Text / str | Empty. Enter comma-separated PMI IDs to add outlines. |
-| `ShowBaseline` | Boolean / bool | False. Shows prior authored bounds for modified members. |
-| `Palette` | Text / str | Default palette. Optional JSON, e.g. `{"direct":[198,45,38],"positive":[192,44,55],"negative":[32,97,170]}`. |
+| `Payload` | — | `Engine.Payload` or `Optimizer.SelectedPayload` |
+| `Mode` | 0 | 0 classification, 1 gross volume, 2 net volume, 3 net change, 4 net change %, 5 contacts |
+| `Highlight` | empty | IDs to outline in yellow. Unknown IDs only give a warning. |
+| *(advanced)* `Toolkit`, `Filter`, `Transparency` (0.15), `ShowLabels`, `ShowLegend`, `ShowContacts`, `ShowBaseline`, `Palette` | | Display options |
 
-
-### Outputs
-
-| Exact name | Returned value |
+| Output | Meaning |
 |---|---|
-| `Geometry` | List of Rhino Breps, authored revision boxes or prior boxes for removed IDs |
-| `Colors` | List of System.Drawing.Color values |
-| `Materials` | List of Grasshopper GH_Material shaders |
-| `ElementIDs` | List of persistent PMI ID strings |
-| `LabelPoints` | List of Rhino Point3d values |
-| `LabelText` | List of label strings |
-| `Legend` | Multiline string |
-| `ContactMarks` | List of Rhino ring curves |
-| `ContactMaterial` | One GH_Material shader |
-| `GhostGeometry` | List of Rhino Breps |
-| `GhostMaterial` | One GH_Material shader |
-| `HighlightGeometry` | List of Rhino outline curves |
-| `HighlightMaterial` | One GH_Material shader |
+| `Legend` | The legend text. The same legend is drawn in the viewport. |
+| *(advanced)* `Geometry`, `Colors`, `Materials`, `ElementIDs`, `LabelPoints`, `LabelText`, `ContactMarks`, `GhostGeometry`, `HighlightGeometry` and their materials | For baking or custom previews |
 
+Disable the component (Ctrl+E) to hide the drawing. When a new IFC is loaded, the view zooms to it once. The Rhino command `ZE` (Zoom Extents) also frames the drawing. Above 30 elements, only changed or highlighted elements are labelled.
 
 ## Multi-Objective Design Optimizer
 
-Use Panels for JSON configuration, a Boolean Toggle for **Run** and a Value List or Panel for **SelectedScenario**. Wire **SelectedPayload** to Stream Filter input 1 or directly to Heatmap **Payload**. Send the tables, selected parameters, axes and summary to Panels. Preview selected geometry as Breps. Use separate Point previews for the Pareto, dominated and selected points, and wire **PlotPoints / PlotLabels** to Text Tag 3D. The first two objectives define the plot axes.
+![Multi-Objective Design Optimizer on the canvas: Selection, GrowValues 0, 50, 100, 150, Run toggle, SelectedScenario list, with the Table and Summary panels](figures/v05/component-optimizer.png)
 
-### Inputs
-
-| Exact name | Type hint | Default or format |
+| Input | Default | Meaning |
 |---|---|---|
-| `Toolkit` | Text / str | Absolute toolkit folder |
-| `ReferenceParameters` | Text / str | JSON object. Empty uses GH2 V1. SI dimensions in metres. |
-| `SearchSpace` | Text / str | JSON object. Unlisted dimensions use the reference. |
-| `Objectives` | Text / str | Ordered JSON object of metric to `min` or `max`. Defaults to net volume and authored surface, both minimized. |
-| `Constraints` | Text / str | JSON map from metric or numeric parameter to inclusive `min` and/or `max`. |
-| `MaxScenarios` | Integer / int | 128 by default. Supported range 1–1,000. |
-| `Run` | Boolean / bool | False. A rising edge starts a new evaluation. |
-| `SelectedScenario` | Text / str | Feasible-table index or full ID. Empty selects index 0. |
-| `Weights` | Text / str | Optional JSON object of objective names to nonnegative weights. |
+| `IFC` | sample frame | Same as the Engine |
+| `Selection` | `IfcColumn` | Elements whose size varies |
+| `GrowValues` | `0, 50, 100, 150` | Growth values to evaluate, in mm (at most 12) |
+| `Run` | False | Button or Toggle. A rising edge starts the evaluation. |
+| `SelectedScenario` | 0 | Index of the feasible variant sent to `SelectedPayload` |
+| `Objectives` *(advanced)* | `{"net_delta_m3": "min", "plan_area_m2": "max"}` | Metrics: `net_delta_m3`, `net_m3`, `indirect`, `plan_area_m2` |
+| `Constraints` *(advanced)* | none | e.g. `{"indirect": {"max": 4}}` |
+| `Axes`, `Types`, `Toolkit` *(advanced)* | | As for the Engine |
 
-
-### Outputs
-
-| Exact name | Value |
+| Output | Meaning |
 |---|---|
-| `ScenarioIDs`, `ScenarioTable` | Feasible IDs in selection order, and all scenario rows including infeasible reasons |
-| `ParetoIDs`, `ParetoTable` | IDs and rows of all non-dominated alternatives, including ties |
-| `SelectedParameters`, `SelectedPayload` | JSON strings. Payload uses GH2’s original comparison schema. |
-| `SelectedGeometry` | List of authored Rhino Breps in document units |
-| `PlotPoints`, `PlotLabels` | Paired Rhino points and objective labels indexed by ScenarioIDs |
-| `ParetoPoints`, `DominatedPoints`, `SelectedPoint` | Separate Rhino point lists for preview |
-| `PlotAxes`, `Summary` | Axis description and run diagnostics |
+| `SelectedPayload` | Comparison of the selected variant, for the Heatmap |
+| `Table` | One line per variant: `#2 \| grow +100 mm \| net_delta_m3=3.75 \| plan_area_m2=2.16 \| Pareto` |
+| `Summary` | Counts, objectives, selected variant and what is not evaluated |
 
+`plan_area_m2` is the total plan area of the selection. It is a size proxy, not a structural capacity.

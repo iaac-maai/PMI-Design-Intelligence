@@ -1,90 +1,112 @@
 # PMI Design Intelligence
 
-Explore how a column change propagates through a frame, compare design alternatives and inspect the result in Rhino 8. The repository also includes a separate IFC revision viewer.
+A Rhino 8 / Grasshopper tool that shows the construction impact of a design change on **any IFC model**:
 
-## Install the three Grasshopper components
+1. **Design Impact Engine** — *what changed?* Edit a selection of elements (for example, enlarge every column by 100 mm). The engine classifies every element as **direct**, **indirect** or **unchanged** and computes gross and net concrete volumes.
+2. **Construction Impact Heatmap** — *where did it change?* Draws the real IFC meshes in the Rhino viewport, coloured by change, volume or contact. Labels and a legend are included.
+3. **Multi-Objective Design Optimizer** — *which trade-off?* Evaluates several variants, keeps those that meet geometric constraints and extracts the Pareto set. The exploration is deterministic. It is not machine learning.
 
-Download and extract the repository. In Grasshopper, open **File → Special Folders → User Object Folder**, copy the three files linked below into that folder and restart Rhino. The components appear under **PMI → Design Intelligence**. Connect one Panel with the full path to the extracted **toolkit/** folder to the **Toolkit** input on each component.
+> Research prototype. Results are **geometric only**: no cost, carbon, structural or reinforcement validation. See [Limits](#limits).
 
-| Component | Installable object | Editable script |
-| --- | --- | --- |
-| Design Impact Engine | [Engine .ghuser](components/PMI-Design-Impact-Engine.ghuser) | [Python](components/gh_design_impact.py) |
-| Construction Impact Heatmap | [Heatmap .ghuser](components/PMI-Construction-Impact-Heatmap.ghuser) | [Python](components/gh_construction_heatmap.py) |
-| Multi-Objective Design Optimizer | [Optimizer .ghuser](components/PMI-Multi-Objective-Design-Optimizer.ghuser) | [Python](components/gh_design_optimizer.py) |
+## Objectives
 
-### Connect the components
+- Make the knock-on effect of a design edit visible while designing, not after coordination.
+- Work on the model the team already has: any IFC2X3, IFC4 or IFC4X3 file, in any length unit.
+- Stay transparent: every number can be traced to a mesh volume or an overlap, and every limit is stated.
+
+## System architecture
 
 ```mermaid
-flowchart TD
-  A["Column sliders"] --> E["Design Impact Engine"]
-  S["Search space and objectives"] --> O["Multi-Objective Design Optimizer"]
-  E -->|Payload to input 0| F["Stream Filter"]
-  O -->|SelectedPayload to input 1| F
-  F -->|Selected JSON to Payload| H["Construction Impact Heatmap"]
-  H -->|Geometry and Materials| P["Custom Preview"]
-  H -->|LabelPoints and LabelText| T["Text Tag 3D"]
-  H -->|Legend| L["Panel"]
+flowchart LR
+  IFC["IFC file(s)"] --> L["ifc_impact.load<br/>ifcopenshell → world meshes (m)<br/>readable IDs C01, B03, W12"]
+  L --> G["grow<br/>selected elements +Δ mm"]
+  L --> EV0["evaluate baseline"]
+  G --> EV1["evaluate revision"]
+  EV0 --> C["compare<br/>direct / indirect / unchanged<br/>net volume, contacts"]
+  EV1 --> C
+  C -->|Payload JSON| H["Heatmap<br/>rhino_preview display conduit"]
+  L --> O["Optimizer<br/>variants → constraints → Pareto"]
+  O -->|SelectedPayload| H
+  H --> V["Rhino viewport<br/>meshes, labels, legend"]
 ```
 
-Set the Stream Filter gate to **0** to see the slider design or **1** to inspect the optimizer selection. For a single source, connect its payload directly to the Heatmap. The [port and wiring guide](docs/component-wiring.md) lists every output, its type and where to connect it.
+| Layer | Files | Role |
+|---|---|---|
+| Grasshopper components | [components/](components/) | Thin Python 3 scripts: read inputs, call the toolkit, report errors in plain English |
+| Toolkit | [toolkit/ifc_impact.py](toolkit/ifc_impact.py) | IFC loading, element growth, mesh volumes, voxel-sampled overlaps, contacts, variants and Pareto |
+| | [toolkit/design_impact.py](toolkit/design_impact.py) | Comparison rows and payload schema `pmi.design_geometry.v1` |
+| | [toolkit/construction_heatmap.py](toolkit/construction_heatmap.py) | Payload validation, colour modes and legend |
+| | [toolkit/rhino_preview.py](toolkit/rhino_preview.py) | Display conduit that draws in the viewport without Custom Preview components |
+| Sample | [toolkit/samples/](toolkit/samples/) | `pmi_test_frame.ifc`: a 2 × 1 bay concrete frame, plus the script that builds it |
 
-## Open the team's Grasshopper definition
+### How the numbers are computed
 
-Open [PMI_Design_Intelligence_V03.gh](grasshopper/PMI_Design_Intelligence_V03.gh) in Grasshopper for Rhino 8. Download and extract the whole repository first. Set the **Toolkit** path on the canvas to the extracted **toolkit/** folder containing **design_impact.py**, **construction_heatmap.py** and **design_optimizer.py**. This replaces the path saved on the author's computer.
+- **Gross volume**: the exact volume of each closed IFC mesh.
+- **Net volume**: where two elements overlap, the higher-priority element keeps the shared volume. The priority order is **footing / slab > column > wall > beam > other**, and ties go to the first ID. Overlaps are sampled on a voxel lattice (2 cm, coarser for large regions).
+- **Direct**: the element's geometry was edited. **Indirect**: its geometry is the same, but its net volume changed because a neighbour now overlaps it. **Contact changed**: the bounding-box contact with a neighbour changed.
+- **Two-file mode**: elements are matched by GlobalId, and **added** and **removed** elements are reported.
 
-### 1. Design Impact Engine — what changed?
+## Install
 
-![1. Design Impact Engine on the Grasshopper canvas](docs/figures/impact-engine-canvas.png)
+1. Download or clone this repository and keep the folder structure. The `.gh` file finds `toolkit/` by itself.
+2. Open [grasshopper/PMI_Design_Intelligence_V05.gh](grasshopper/PMI_Design_Intelligence_V05.gh) in Rhino 8.
+3. On the first run, Rhino installs **ifcopenshell** into its Python 3 environment, from the `# r: ifcopenshell==0.8.4.post1` line at the top of each script. This needs network access once.
 
-Move both column sliders from **400 to 500 mm**. The engine compares the two frames, classifies each member and calculates the net concrete volume. Its **Payload** output carries the comparison into the heatmap.
+## Quick start (sample frame)
 
-![Two axonometric views show four wider columns, four indirectly affected beams and a slab of unchanged shape. Net volume increases from 12.320 to 13.510 cubic metres.](docs/figures/pmi-frame-comparison.png)
+1. Open the V05 definition. With nothing connected to **IFC**, the engine uses the sample frame.
+2. **Selection** = `IfcColumn`, **GrowMm** slider = `100`.
+3. The Engine reports `Net +3.750 m³ | 6 direct | 7 indirect`. The Heatmap colours the columns red (direct), the beams amber (indirect) and the slab green (unchanged).
+4. Set **Mode** to `3` to see the signed net-volume change per element.
+5. On the Optimizer, press **Run** and pick a variant with **SelectedScenario**. Set the Stream Filter gate to `1` to show it on the Heatmap.
 
-### 2. Construction Impact Heatmap — where did it change?
+## Use your own IFC
 
-![2. Construction Impact Heatmap on the Grasshopper canvas](docs/figures/construction-heatmap-canvas.png)
+1. Connect a **File Path** parameter (Params → Primitive), or paste the full path into the panel wired to **IFC**.
+2. Type what to edit in **Selection**:
+   - an IFC class (`IfcColumn`, `IfcBeam`, `IfcWall`, `IfcSlab`);
+   - IDs read from the Summary (`C01, C02`, `W12`);
+   - a GlobalId;
+   - or `all`.
+3. Move **GrowMm**: every side of the selection moves outwards by this distance in plan. Negative values make the elements thinner.
+4. To compare two revisions instead, add the advanced input **Revised** (zoom in, click ⊕, type `Revised`) and connect the second IFC.
 
-Connect the engine's **Payload** to the heatmap's **Payload** input. Set **Mode** to **3** to colour the frame by change in net volume. The plan below labels one member of each type. At the beam ends, the wider columns occupy more of the shared space, so the net volume allocated to the beams falls slightly.
+The [component guide](docs/component-wiring.md) lists every port, its default and the advanced options.
 
-![Plan view and member-level changes. Column C01 gains 0.3065 cubic metres, beam B01 loses 0.0090 and slab S01 stays constant.](docs/figures/pmi-heatmap-mode3.png)
+## Verified results
 
-### 3. Multi-Objective Design Optimizer — which alternative fits the brief?
+| Case | Result |
+|---|---|
+| Sample frame, `IfcColumn` +100 mm | Net **+3.750 m³**: 6 columns direct (+0.660 m³ each), 7 beams indirect (−0.030 m³ each), slab unchanged |
+| Hand check of the same case | (0.6² − 0.4²) × 3.3 = 0.660 m³ per column; 2 × 0.1 × 0.3 × 0.5 = 0.030 m³ per beam |
+| Optimizer, GrowValues `0, 50, 100, 150` | +0 / +1.677 / +3.750 / +6.219 m³, all four on the Pareto front (volume against column plan area) |
+| Duplex house IFC (IFC2X3), `IfcWall` +50 mm | 97 elements read, net +41.629 m³, about 6 s |
+| Duplex original against revised (two-file mode) | 10 direct (7 footings, 2 slabs, 1 wall), 23 indirect walls |
+| Rhino 8 Python (ifcopenshell 0.8.4) and CPython 3.12 (ifcopenshell 0.9.0) | Identical results |
 
-![3. Multi-Objective Design Optimizer on the Grasshopper canvas](docs/figures/design-optimizer-canvas.png)
+## Limits
 
-Return to **400 mm columns** and enter `{"spacing_x":[5,6,7]}` in **SearchSpace**. For this example, enter `{"net_m3":"min","clear_bay_area_m2":"max"}` in **Objectives**, then toggle **Run** from false to true. **ParetoTable** lists the alternatives that offer a trade-off. Pick one with **SelectedScenario** and wire **SelectedPayload** to the heatmap to inspect it in Rhino.
+- **Geometry only.** There is no cost, carbon, duration, structural capacity or reinforcement check. "Feasible" in the Optimizer means the geometric constraints are met, not that the design is structurally valid.
+- **Overlap sampling.** Overlaps are sampled on a voxel lattice, so they carry an error of a few percent of the overlap volume. The error is zero for axis-aligned rectangular elements such as the sample frame.
+- **Growth is a scaling about the element's centre along the world axes.** It is exact for axis-aligned rectangular elements and approximate for rotated or curved ones.
+- **Contacts** are bounding-box indicators, not exact contact faces.
+- **Overlaps are counted pair by pair.** Where three elements overlap, the shared volume may be subtracted twice, though net volume never goes below zero.
+- **Elements without a closed solid** (surfaces, open meshes) are skipped and counted in a remark. Elements exported as `IfcBuildingElementProxy` are only read if you add that class to the advanced **Types** input.
+- **Scale.** Every pair of nearby elements is tested, so models with thousands of elements can take minutes. About 100 structural elements take around 6 s.
+- **Matching across files** depends on GlobalIds staying stable between exports.
 
-![Three evaluated bay widths. Increasing the width from five to seven metres increases both clear bay area and net concrete volume.](docs/figures/pmi-optimizer-options.png)
+## Repository layout
 
-## Try the duplex example
+```
+components/    Grasshopper Python 3 scripts (V05) and .ghuser objects
+toolkit/       Python toolkit used by the components, plus samples/
+grasshopper/   PMI_Design_Intelligence_V05.gh (current), V04 and V03 (parametric frame, kept as fallback)
+ifc/           Separate IFC revision viewer (change detection, mesh export, bake)
+docs/          Component guide, video script, figures and the final presentation (docs/presentation/)
+```
 
-![Duplex IFC mesh alongside an isolated view of the modified elements](docs/figures/pmi-duplex-changes.png)
+The `.ghuser` files in `components/` still contain the V03 scripts. Use the V05 `.gh` definition, or paste the V05 scripts from `components/` into Python 3 Script components.
 
-Download and extract the repository. The included [mesh snapshot](ifc/pmi_geometry.json) contains 154 elements from the revised duplex, including 12 marked as modified. You can inspect it immediately in Rhino 8.
+## Separate tool: IFC revision viewer
 
-1. In Grasshopper, add a **Python 3 Script** component. Paste [pmi_gh_highlight.py](ifc/pmi_gh_highlight.py) into its editor.
-2. Connect a **File Path** parameter pointing to the extracted ifc/pmi_geometry.json to input **x**. Connect a **Boolean Toggle** to **y**. True highlights changes. False shows the same revised model in grey.
-3. Preview the meshes from **a**. Connect a **Panel** to **out** for the element names, GlobalIds and statuses.
-4. To inspect individual objects, open [pmi_rhino_bake.py](ifc/pmi_rhino_bake.py) from disk in Rhino 8 ScriptEditor and run it. Select a mesh to inspect its IFC metadata, or isolate a PMI layer. Each bake clears the objects on its dedicated PMI layers before rebuilding them. Keep unrelated geometry on separate layers.
-
-| Display colour | Meaning |
-| --- | --- |
-| Grey | Unchanged element |
-| Red | Changed wall |
-| Orange | Changed door |
-| Blue | Changed window |
-| Purple | Other changed building element |
-
-## Compare your own IFC revisions
-
-Create a models folder next to the scripts. Place the earlier model at models/original.ifc and the newer model at models/revised.ifc. Open [pmi_rhino_run_detection.py](ifc/pmi_rhino_run_detection.py) from disk in the Rhino 8 Python 3 ScriptEditor and run it. Its package directive requests IfcOpenShell. First-time installation requires network access.
-
-| Stage | Input and output |
-| --- | --- |
-| [Detect changes](ifc/detect_changes.py) | Matches IFC elements by GlobalId and checks attributes, properties, materials, assigned types and geometry. Writes data/changes.json and data/changes.csv. |
-| [Export geometry](ifc/export_geometry.py) | Triangulates the revised building elements and joins their change status. Replaces pmi_geometry.json, in metres. |
-| Preview or bake | Use the Grasshopper toggle for a live preview or bake the revised geometry into Rhino layers for inspection. |
-
-## Reading the results
-
-The comparison distinguishes added, deleted, modified and unchanged elements. Deleted elements appear in the change report. The viewport shows meshes from the revised IFC, so deleted elements and elements without a mesh have no visible geometry there. A colour can indicate a metadata change even when the shape looks identical. Matching depends on stable GlobalIds across exports.
+The [ifc/](ifc/) folder holds an earlier, independent workflow. [detect_changes.py](ifc/detect_changes.py) compares `models/original.ifc` and `models/revised.ifc` by GlobalId across attributes, properties, materials, types and geometry. [export_geometry.py](ifc/export_geometry.py) writes the revised meshes. [pmi_gh_highlight.py](ifc/pmi_gh_highlight.py) or [pmi_rhino_bake.py](ifc/pmi_rhino_bake.py) colours them in Rhino. It reports metadata changes, which the V05 components do not.
