@@ -1,3 +1,5 @@
+<p align="left"><img src="docs/brand/pmi-logo.svg" alt="PMI logo" width="200"></p>
+
 # PMI Design Intelligence
 
 A Rhino 8 / Grasshopper tool that shows the construction impact of a design change on **any IFC model**:
@@ -160,7 +162,7 @@ components/    Grasshopper Python 3 scripts (V05) and the matching .ghuser objec
 toolkit/       Python toolkit used by the components, plus samples/
 grasshopper/   PMI_Design_Intelligence_V05.gh (current), V04 and V03 (parametric frame, kept as fallback)
 ifc/           Separate IFC revision viewer (change detection, mesh export, bake)
-docs/          Component guide, demo video, video script, figures and the final presentation (docs/presentation/)
+docs/          Component guide, demo video, video script, figures, the PMI logo (docs/brand/) and the final presentation (docs/presentation/)
 ```
 
 To add the components to the Grasshopper toolbar, copy the three `.ghuser` files from `components/` into Grasshopper's User Objects folder (File → Special Folders → User Object Folder). They contain the V05 scripts and appear under **PMI → Design Intelligence**. They locate `toolkit/` automatically when the `.gh` file sits in this repository; otherwise set the advanced **Toolkit** input.

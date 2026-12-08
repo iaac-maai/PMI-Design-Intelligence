@@ -40,15 +40,17 @@ pres.defineSlideMaster({
   title: "PMI_COVER",
   background: { color: C.background2 },
   objects: [
+    { image: { x: 9.4 - 0.42 * 1085 / 370, y: 0.4, w: 0.42 * 1085 / 370, h: 0.42,
+        path: REPO + "/docs/brand/pmi-logo.png" } },
     { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.4, w: 8.8, h: 0.8,
         fontSize: 38, bold: true, color: C.accent1, valign: "bottom", align: "left", margin: 0 }, text: "Title" } },
     { placeholder: { options: { name: "body", type: "body", x: 0.6, y: 1.25, w: 8.8, h: 0.5,
         fontSize: 16, color: C.text1, valign: "top", align: "left", margin: 0 }, text: "Subtitle" } },
   ],
 });
-// Brand mark: the three Gantt modules of the motif, top right of every content slide.
-const MARK = [[0, C.accent1], [0.12, C.accent3], [0.24, C.accent2]].map(([dx, color], i) => (
-  { rect: { x: 9.0 + dx, y: 0.42 + i * 0.13, w: 0.26, h: 0.1, fill: { color }, line: { color } } }));
+// PMI logo (docs/brand/pmi-logo.png, 1085 x 370 px), top right of every content slide.
+const LOGO = REPO + "/docs/brand/pmi-logo.png", LOGO_AR = 1085 / 370;
+const MARK = [{ image: { x: 9.5 - 0.24 * LOGO_AR, y: 0.52, w: 0.24 * LOGO_AR, h: 0.24, path: LOGO } }];
 pres.defineSlideMaster({
   title: "PMI_LIGHT",
   background: { color: C.background2 },
