@@ -6,6 +6,8 @@ A Rhino 8 / Grasshopper tool that shows the construction impact of a design chan
 2. **Construction Impact Heatmap** — *where did it change?* Draws the real IFC meshes in the Rhino viewport, coloured by change, volume or contact. Labels and a legend are included.
 3. **Multi-Objective Design Optimizer** — *which trade-off?* Evaluates several variants, keeps those that meet geometric constraints and extracts the Pareto set. The exploration is deterministic. It is not machine learning.
 
+**Demo video:** [docs/demo.mp4](docs/demo.mp4) (1 min 37 s, captions, captured from Rhino 8 running the V05 definition).
+
 > Research prototype. Results are **geometric only**: no cost, carbon, structural or reinforcement validation. See [Limits](#limits).
 
 ## Objectives
@@ -98,14 +100,14 @@ The [component guide](docs/component-wiring.md) lists every port, its default an
 ## Repository layout
 
 ```
-components/    Grasshopper Python 3 scripts (V05) and .ghuser objects
+components/    Grasshopper Python 3 scripts (V05) and the matching .ghuser objects
 toolkit/       Python toolkit used by the components, plus samples/
 grasshopper/   PMI_Design_Intelligence_V05.gh (current), V04 and V03 (parametric frame, kept as fallback)
 ifc/           Separate IFC revision viewer (change detection, mesh export, bake)
-docs/          Component guide, video script, figures and the final presentation (docs/presentation/)
+docs/          Component guide, demo video, video script, figures and the final presentation (docs/presentation/)
 ```
 
-The `.ghuser` files in `components/` still contain the V03 scripts. Use the V05 `.gh` definition, or paste the V05 scripts from `components/` into Python 3 Script components.
+To add the components to the Grasshopper toolbar, copy the three `.ghuser` files from `components/` into Grasshopper's User Objects folder (File → Special Folders → User Object Folder). They contain the V05 scripts and appear under **PMI → Design Intelligence**. They locate `toolkit/` automatically when the `.gh` file sits in this repository; otherwise set the advanced **Toolkit** input.
 
 ## Separate tool: IFC revision viewer
 

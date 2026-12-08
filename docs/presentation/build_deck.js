@@ -75,17 +75,19 @@ function arrow(slide, x1, y, x2) {
 }
 
 // ---------------------------------------------------------------- Speaker 1
-pres.addSection({ title: "Speaker 1 — Why and what" });
+pres.addSection({ title: "Ahmed Belahcen — Why and what" });
 
-let s = pres.addSlide({ masterName: "PMI_DARK", sectionTitle: "Speaker 1 — Why and what" });
+let s = pres.addSlide({ masterName: "PMI_DARK", sectionTitle: "Ahmed Belahcen — Why and what" });
 s.addText("PMI Design Intelligence", { placeholder: "title" });
 s.addText("See the construction impact of a design change, on any IFC model, inside Rhino and Grasshopper",
   { placeholder: "body" });
-text(s, "IAAC MaAI  ·  Final presentation  ·  9 December 2026", { x: 0.6, y: 4.75, w: 8.8, h: 0.3,
-  fontSize: 12, color: C.background1 });
-s.addNotes("SPEAKER 1. Introduce the team and the tool in one sentence: PMI Design Intelligence shows, while you design, what a change does to the rest of the building. It runs in Rhino 8 and Grasshopper and reads any IFC file.");
+text(s, "Ahmed Belahcen  ·  Chloe Hraibeh  ·  Nandini Rathod", { x: 0.6, y: 4.4, w: 8.8, h: 0.3,
+  fontSize: 14, bold: true, color: C.background1 });
+text(s, "IAAC MaAI  ·  Final presentation  ·  9 December 2026", { x: 0.6, y: 4.78, w: 8.8, h: 0.3,
+  fontSize: 12, color: C.accent3 });
+s.addNotes("AHMED (speaker 1). Introduce the team and the tool in one sentence: PMI Design Intelligence shows, while you design, what a change does to the rest of the building. It runs in Rhino 8 and Grasshopper and reads any IFC file.");
 
-s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Speaker 1 — Why and what" });
+s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Ahmed Belahcen — Why and what" });
 s.addText("One edit changes more than what you touch", { placeholder: "title" });
 const stats = [["1", "edit", "every column +100 mm on each side"],
                ["13", "elements affected", "6 columns directly, 7 beams indirectly"],
@@ -101,9 +103,9 @@ stats.forEach(([big, label, sub], i) => {
 });
 text(s, "Designers see geometry. The knock-on effect on neighbouring elements and quantities usually appears late, in clash detection or estimation.",
   { x: 0.5, y: 4.35, w: 9.0, h: 0.6, fontSize: 14, color: C.text1 });
-s.addNotes("SPEAKER 1. The problem: a designer widens columns. The edit looks local, but the beams framing into those columns lose volume, contacts move, and the concrete quantity changes. Today this surfaces late, in coordination or estimation. Our numbers on this slide come from the sample frame shown later in the demo.");
+s.addNotes("AHMED (speaker 1). The problem: a designer widens columns. The edit looks local, but the beams framing into those columns lose volume, contacts move, and the concrete quantity changes. Today this surfaces late, in coordination or estimation. Our numbers on this slide come from the sample frame shown later in the demo.");
 
-s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Speaker 1 — Why and what" });
+s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Ahmed Belahcen — Why and what" });
 s.addText("Objectives and goals", { placeholder: "title" });
 const goals = [
   ["Make propagation visible", "Show what an edit does to the neighbours, element by element, while designing."],
@@ -118,9 +120,9 @@ goals.forEach(([head, body], i) => {
   text(s, head, { x: x + 1.05, y: y + 0.25, w: 3.15, h: 0.4, fontSize: 16, bold: true, color: C.text1 });
   text(s, body, { x: x + 1.05, y: y + 0.68, w: 3.15, h: 0.8, fontSize: 13, color: "4B5563" });
 });
-s.addNotes("SPEAKER 1. Four goals. One: make propagation visible. Two: work on the model the team already has, any IFC. Three: support a decision by comparing variants. Four: stay transparent, so a designer can trust and check every number.");
+s.addNotes("AHMED (speaker 1). Four goals. One: make propagation visible. Two: work on the model the team already has, any IFC. Three: support a decision by comparing variants. Four: stay transparent, so a designer can trust and check every number.");
 
-s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Speaker 1 — Why and what" });
+s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Ahmed Belahcen — Why and what" });
 s.addText("Three questions, three Grasshopper components", { placeholder: "title" });
 const comps = [
   ["What changed?", "Design Impact Engine", "IFC · Selection · GrowMm", "Payload · Summary",
@@ -142,11 +144,11 @@ comps.forEach(([q, title, ins, outs, body], i) => {
            { text: "Out  ", options: { bold: true } }, { text: outs }],
     { x: x + 0.3, y: 3.72, w: 2.25, h: 1.06, fontSize: 11, color: C.text1, valign: "middle" });
 });
-s.addNotes("SPEAKER 1. The tool answers three questions with three components. The Engine answers what changed. The Heatmap answers where. The Optimizer answers which trade-off. We reduced each component to its essential ports: the Engine has only three inputs. The next three slides show each component as it looks on the canvas.");
+s.addNotes("AHMED (speaker 1). The tool answers three questions with three components. The Engine answers what changed. The Heatmap answers where. The Optimizer answers which trade-off. We reduced each component to its essential ports: the Engine has only three inputs. The next three slides show each component as it looks on the canvas.");
 
 // One slide per component: the real canvas capture on top, every port explained below.
 function componentSlide(title, file, aspect, ins, outs, advanced, notes) {
-  const sl = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Speaker 1 — Why and what" });
+  const sl = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Ahmed Belahcen — Why and what" });
   sl.addText(title, { placeholder: "title" });
   const h = Math.min(1.85, 9.0 / aspect), w = h * aspect, x = (10 - w) / 2;
   card(sl, x - 0.06, 1.09, w + 0.12, h + 0.12, C.background1);
@@ -178,7 +180,7 @@ componentSlide("Design Impact Engine — what changed?", "component-engine.png",
    ["Summary", "Net change, then the largest changes by ID"],
    ["Message bar", "Net +3.750 m³ | 6 direct | 7 indirect"]],
   "Advanced inputs (⊕): Revised · Axes · Types · Toolkit",
-  "SPEAKER 1. This is the Engine as it sits on the canvas. Three inputs. IFC: any file path; left empty it uses our sample frame. Selection: what to edit, by IFC class, by readable ID such as C01, by GlobalId, or all. GrowMm: how far each side moves out. Two outputs: Payload, the full comparison with meshes that feeds the Heatmap, and Summary, the readable report. The message bar gives the answer at a glance: net plus 3.75 cubic metres, 6 direct, 7 indirect. Advanced inputs, such as a second Revised IFC for two-file comparison, are hidden until needed.");
+  "AHMED (speaker 1). This is the Engine as it sits on the canvas. Three inputs. IFC: any file path; left empty it uses our sample frame. Selection: what to edit, by IFC class, by readable ID such as C01, by GlobalId, or all. GrowMm: how far each side moves out. Two outputs: Payload, the full comparison with meshes that feeds the Heatmap, and Summary, the readable report. The message bar gives the answer at a glance: net plus 3.75 cubic metres, 6 direct, 7 indirect. Advanced inputs, such as a second Revised IFC for two-file comparison, are hidden until needed.");
 
 componentSlide("Construction Impact Heatmap — where?", "component-heatmap.png", 1496 / 401,
   [["Payload", "From the Engine or Optimizer (Stream Filter)"],
@@ -187,7 +189,7 @@ componentSlide("Construction Impact Heatmap — where?", "component-heatmap.png"
   [["Legend", "Legend text, also drawn in the viewport"],
    ["Viewport", "IFC meshes, labels, contact rings, no bake"]],
   "Advanced: Filter · Transparency · ShowLabels · Palette",
-  "SPEAKER 1. The Heatmap takes the Payload, coming from the Engine or from the Optimizer through a Stream Filter. Mode picks the colouring: 0 is the change classification, 1 and 2 gross and net volume, 3 and 4 the net change, 5 the contacts. Highlight outlines any element by its ID. The visible output is the viewport itself: a display conduit draws the real IFC meshes, labels and contact rings without baking anything. The Legend output gives the same legend as text.");
+  "AHMED (speaker 1). The Heatmap takes the Payload, coming from the Engine or from the Optimizer through a Stream Filter. Mode picks the colouring: 0 is the change classification, 1 and 2 gross and net volume, 3 and 4 the net change, 5 the contacts. Highlight outlines any element by its ID. The visible output is the viewport itself: a display conduit draws the real IFC meshes, labels and contact rings without baking anything. The Legend output gives the same legend as text.");
 
 componentSlide("Multi-Objective Design Optimizer — which trade-off?", "component-optimizer.png", 1916 / 595,
   [["IFC", "Same as the Engine"],
@@ -199,12 +201,12 @@ componentSlide("Multi-Objective Design Optimizer — which trade-off?", "compone
    ["SelectedPayload", "Chosen variant, for the Heatmap"],
    ["Summary", "Counts, objectives, what is not evaluated"]],
   "Advanced: Objectives · Constraints · Axes · Types",
-  "SPEAKER 1. The Optimizer reads the same IFC and Selection, plus a list of sizes to test: here 0, 50, 100 and 150 millimetres. Run evaluates every variant with the same engine. The Table lists each variant with its objectives, by default net concrete added, to minimise, and column plan area, to maximise, and flags the Pareto set. SelectedScenario sends one variant to the Heatmap. Objectives and constraints are advanced inputs. Then hand over to Speaker 2 for the architecture.");
+  "AHMED (speaker 1). The Optimizer reads the same IFC and Selection, plus a list of sizes to test: here 0, 50, 100 and 150 millimetres. Run evaluates every variant with the same engine. The Table lists each variant with its objectives, by default net concrete added, to minimise, and column plan area, to maximise, and flags the Pareto set. SelectedScenario sends one variant to the Heatmap. Objectives and constraints are advanced inputs. Then hand over to Chloe for the architecture.");
 
 // ---------------------------------------------------------------- Speaker 2
-pres.addSection({ title: "Speaker 2 — How it works" });
+pres.addSection({ title: "Chloe Hraibeh — How it works" });
 
-s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Speaker 2 — How it works" });
+s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Chloe Hraibeh — How it works" });
 s.addText("System architecture", { placeholder: "title" });
 const steps = [
   ["IFC file", "any schema, any unit", "your model"],
@@ -231,9 +233,9 @@ card(s, 0.5, 3.6, 4.9, 1.35, C.background1);
 text(s, "Optimizer loop", { x: 0.65, y: 3.7, w: 4.6, h: 0.4, fontSize: 14, bold: true, color: C.accent2 });
 text(s, "For each GrowValue: grow → evaluate → compare. Keep variants that meet the constraints, rank them on the objectives, and send the selected one to the Heatmap.",
   { x: 0.65, y: 4.1, w: 4.6, h: 0.8, fontSize: 11, color: C.text1 });
-s.addNotes("SPEAKER 2. The architecture is a pipeline. ifcopenshell turns the IFC into triangle meshes in world coordinates, in metres, and we give each element a readable ID. The selection is grown by delta millimetres. Evaluate computes exact mesh volumes and samples overlaps. Compare classifies each element. The payload goes to the Heatmap, which draws directly in the viewport through a display conduit. The Optimizer repeats the same pipeline for several values. Thin Grasshopper scripts, all logic in a Python toolkit that is tested outside Rhino too.");
+s.addNotes("CHLOE (speaker 2). The architecture is a pipeline. ifcopenshell turns the IFC into triangle meshes in world coordinates, in metres, and we give each element a readable ID. The selection is grown by delta millimetres. Evaluate computes exact mesh volumes and samples overlaps. Compare classifies each element. The payload goes to the Heatmap, which draws directly in the viewport through a display conduit. The Optimizer repeats the same pipeline for several values. Thin Grasshopper scripts, all logic in a Python toolkit that is tested outside Rhino too.");
 
-s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Speaker 2 — How it works" });
+s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Chloe Hraibeh — How it works" });
 s.addText("How the numbers are computed", { placeholder: "title" });
 const classes = [
   [C.accent2, "Direct", "The element's own geometry was edited."],
@@ -257,9 +259,9 @@ text(s, "Who keeps an overlap", { x: 5.5, y: 1.2, w: 4.0, h: 0.4, fontSize: 15, 
 });
 text(s, "Overlaps sampled on a 2 cm voxel lattice. Ties go to the first ID.",
   { x: 5.5, y: 4.75, w: 4.0, h: 0.35, fontSize: 11, color: "6B7280" });
-s.addNotes("SPEAKER 2. Gross volume is exact. Where two elements overlap, the higher-priority one keeps the shared volume: footings and slabs first, then columns, walls, beams. That is why widening a column makes the beams lose net volume: they become indirect. Overlaps are sampled on a 2 centimetre voxel lattice, which is exact for rectangular elements aligned with the axes and approximate otherwise.");
+s.addNotes("CHLOE (speaker 2). Gross volume is exact. Where two elements overlap, the higher-priority one keeps the shared volume: footings and slabs first, then columns, walls, beams. That is why widening a column makes the beams lose net volume: they become indirect. Overlaps are sampled on a 2 centimetre voxel lattice, which is exact for rectangular elements aligned with the axes and approximate otherwise.");
 
-s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Speaker 2 — How it works" });
+s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Chloe Hraibeh — How it works" });
 s.addText("Check on a sample frame: columns +100 mm", { placeholder: "title" });
 picture(s, "crop-frame-classification.png", 0.5, 1.25, 3.75, 1.515);
 text(s, "+3.750 m³", { x: 6.4, y: 1.3, w: 3.1, h: 0.8, fontSize: 36, bold: true, color: C.accent1,
@@ -275,12 +277,12 @@ text(s, [{ text: "Hand check", options: { bold: true, breakLine: true } },
          { text: "(0.6² − 0.4²) × 3.3 = 0.660", options: { breakLine: true } },
          { text: "2 × 0.1 × 0.3 × 0.5 = 0.030" }],
   { x: 6.55, y: 3.8, w: 2.8, h: 1.1, fontSize: 12, color: C.text1, valign: "middle" });
-s.addNotes("SPEAKER 2. We validated the engine on a sample frame we generated as IFC. Growing the 400 millimetre columns to 600 adds 0.660 cubic metres each. Each beam loses 0.030 because the wider column occupies 100 more millimetres at both ends. The tool matches the hand calculation exactly. Hand over to Speaker 3.");
+s.addNotes("CHLOE (speaker 2). We validated the engine on a sample frame we generated as IFC. Growing the 400 millimetre columns to 600 adds 0.660 cubic metres each. Each beam loses 0.030 because the wider column occupies 100 more millimetres at both ends. The tool matches the hand calculation exactly. Hand over to Nandini.");
 
 // ---------------------------------------------------------------- Speaker 3
-pres.addSection({ title: "Speaker 3 — Demo, limits" });
+pres.addSection({ title: "Nandini Rathod — Demo, limits" });
 
-s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Speaker 3 — Demo, limits" });
+s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Nandini Rathod — Demo, limits" });
 s.addText("Any IFC: a real duplex house", { placeholder: "title" });
 const w1 = picture(s, "crop-duplex-slab-s11.png", 0.5, 1.25, 3.0, 1.067);
 picture(s, "crop-duplex-s11-affected-only.png", 0.5 + w1 + 0.3, 1.25, 3.0, 1.337);
@@ -290,9 +292,9 @@ text(s, [
   { text: "IFC2X3 from another authoring tool, 97 structural elements read in about 6 s.", options: { breakLine: true } },
   { text: "Floor slab S11 extended by 100 mm: 1 direct, 9 indirect (2 beams, 1 member, 6 walls), net +0.488 m³." }],
   { x: 0.5, y: 4.6, w: 9.0, h: 0.55, fontSize: 12, color: C.text1 });
-s.addNotes("SPEAKER 3. The same components on a real building: a duplex house exported to IFC2X3. Nothing was rebuilt. The tool reads 97 structural elements in about six seconds. We extend one floor slab by 100 millimetres: one element changes directly, nine are affected indirectly, two beams, a member and six walls that give part of their volume to the slab. We can also compare two IFC revisions directly, matched by GlobalId.");
+s.addNotes("NANDINI (speaker 3). The same components on a real building: a duplex house exported to IFC2X3. Nothing was rebuilt. The tool reads 97 structural elements in about six seconds. We extend one floor slab by 100 millimetres: one element changes directly, nine are affected indirectly, two beams, a member and six walls that give part of their volume to the slab. We can also compare two IFC revisions directly, matched by GlobalId.");
 
-s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Speaker 3 — Demo, limits" });
+s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Nandini Rathod — Demo, limits" });
 s.addText("Optimizer: the trade-off made explicit", { placeholder: "title" });
 const cats = ["+0 mm", "+50 mm", "+100 mm", "+150 mm"];
 const chartBase = {
@@ -311,28 +313,26 @@ s.addChart(pres.charts.BAR, [{ name: "Column plan area (m²)", labels: cats, val
     dataLabelFormatCode: "0.00", objectName: name("chart") }));
 text(s, "All four variants are on the Pareto front: more section always costs more concrete. The tool does not hide that choice. It shows it, and sends any variant back to the Heatmap.",
   { x: 0.5, y: 4.35, w: 9.0, h: 0.7, fontSize: 13, color: C.text1 });
-s.addNotes("SPEAKER 3. The Optimizer evaluates four column sizes on the same IFC. Each variant is a full evaluation. Concrete goes up, plan area goes up: none dominates another, so all four are Pareto. This is deterministic exploration, not machine learning. Plan area is only a size proxy, not structural capacity.");
+s.addNotes("NANDINI (speaker 3). The Optimizer evaluates four column sizes on the same IFC. Each variant is a full evaluation. Concrete goes up, plan area goes up: none dominates another, so all four are Pareto. This is deterministic exploration, not machine learning. Plan area is only a size proxy, not structural capacity.");
 
-s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Speaker 3 — Demo, limits" });
+s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Nandini Rathod — Demo, limits" });
 s.addText("The tool in use", { placeholder: "title" });
-const vw = picture(s, "crop-frame-net-change.png", 0.5, 1.25, 3.75, 1.547);
-s.addShape(pres.shapes.OVAL, { x: 0.5 + vw / 2 - 0.45, y: 2.68, w: 0.9, h: 0.9, fill: { color: C.accent2 },
-  line: { color: C.background1, width: 2 }, objectName: name("play") });
-s.addShape(pres.shapes.ISOSCELES_TRIANGLE, { x: 0.5 + vw / 2 - 0.12, y: 2.9, w: 0.42, h: 0.46, rotate: 90,
-  fill: { color: C.background1 }, line: { color: C.background1 }, objectName: name("play") });
-text(s, "Demo video · 3 min", { x: 6.55, y: 1.3, w: 2.95, h: 0.45, fontSize: 16, bold: true, color: C.accent1 });
+const cover = require("fs").readFileSync(FIG + "demo-cover.png").toString("base64");
+s.addMedia({ type: "video", path: REPO + "/docs/demo.mp4", x: 0.5, y: 1.3, w: 5.8, h: 3.2625,
+  cover: "data:image/png;base64," + cover, objectName: name("demo-video") });
+text(s, "Demo video · 1 min 37 s", { x: 6.55, y: 1.3, w: 2.95, h: 0.45, fontSize: 16, bold: true, color: C.accent1 });
 text(s, [
   { text: "Sample frame: columns +100 mm", options: { bullet: { type: "number" }, breakLine: true } },
-  { text: "Heatmap modes and highlight", options: { bullet: { type: "number" }, breakLine: true } },
+  { text: "Heatmap: classes, Mode 3, highlight", options: { bullet: { type: "number" }, breakLine: true } },
   { text: "Real duplex IFC: slab S11 +100 mm", options: { bullet: { type: "number" }, breakLine: true } },
   { text: "Optimizer: four variants, Pareto", options: { bullet: { type: "number" }, breakLine: true } },
   { text: "Limits", options: { bullet: { type: "number" } } }],
   { x: 6.55, y: 1.85, w: 2.95, h: 2.2, fontSize: 13, color: C.text1, paraSpaceAfter: 6, valign: "top" });
-text(s, "Mode 3 shown: signed net-volume change per element.", { x: 6.55, y: 4.3, w: 2.95, h: 0.6,
-  fontSize: 11, color: "6B7280" });
-s.addNotes("SPEAKER 3. Play the demo video (docs/demo.mp4 in the repository, or the online link). To embed it: Insert > Video > This Device, then place it over the image on the left. If the video fails, run the live demo from PMI_Design_Intelligence_V05.gh following docs/video-script.md.");
+text(s, "Captured from Rhino 8 and Grasshopper running the V05 definition. Also in the repo: docs/demo.mp4.",
+  { x: 6.55, y: 4.1, w: 2.95, h: 0.8, fontSize: 11, color: "6B7280" });
+s.addNotes("NANDINI (speaker 3). Click the video to play it (1 min 37 s, captions, no sound). Narrate over it: sample frame, Engine, Heatmap, the real duplex IFC, then the Optimizer. If the video fails, run the live demo from PMI_Design_Intelligence_V05.gh following docs/video-script.md.");
 
-s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Speaker 3 — Demo, limits" });
+s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Nandini Rathod — Demo, limits" });
 s.addText("Limits of the tool", { placeholder: "title" });
 card(s, 0.5, 1.25, 4.4, 3.8, C.accent3);
 card(s, 5.1, 1.25, 4.4, 3.8, C.accent4);
@@ -352,14 +352,14 @@ text(s, [
   { text: "Growth approximate for rotated or curved elements", options: { bullet: true, breakLine: true } },
   { text: "Thousands of elements can take minutes; proxies need the Types input", options: { bullet: true } }],
   { x: 5.3, y: 1.85, w: 4.0, h: 3.0, fontSize: 13, color: C.text1, paraSpaceAfter: 6, valign: "top" });
-s.addNotes("SPEAKER 3. Be explicit about limits. The tool is geometric: it does not estimate cost, carbon or duration, and it does not check structure or reinforcement. Feasible only means the geometric constraints are met. Overlaps are sampled and contacts are approximated with bounding boxes. Growth is exact for rectangular axis-aligned elements. Large models are slower, and many downloaded IFCs label elements as proxies.");
+s.addNotes("NANDINI (speaker 3). Be explicit about limits. The tool is geometric: it does not estimate cost, carbon or duration, and it does not check structure or reinforcement. Feasible only means the geometric constraints are met. Overlaps are sampled and contacts are approximated with bounding boxes. Growth is exact for rectangular axis-aligned elements. Large models are slower, and many downloaded IFCs label elements as proxies.");
 
-s = pres.addSlide({ masterName: "PMI_DARK", sectionTitle: "Speaker 3 — Demo, limits" });
+s = pres.addSlide({ masterName: "PMI_DARK", sectionTitle: "Nandini Rathod — Demo, limits" });
 s.addText("Thank you", { placeholder: "title" });
 s.addText([{ text: "github.com/ahmedbelahcen-cmd/PMI-Design-Intelligence",
              options: { hyperlink: { url: "https://github.com/ahmedbelahcen-cmd/PMI-Design-Intelligence" }, breakLine: true } },
            { text: "Repository · documentation · demo video · sample IFC" }], { placeholder: "body" });
-s.addNotes("SPEAKER 3. Close: the repository contains the Grasshopper definition, the toolkit, the documentation, the sample IFC and the video. Open for questions. Next steps we would take: cost and carbon factors per material, exact contact faces, and faster pair search for large models.");
+s.addNotes("NANDINI (speaker 3). Close: the repository contains the Grasshopper definition, the toolkit, the documentation, the sample IFC and the video. Open for questions. Next steps we would take: cost and carbon factors per material, exact contact faces, and faster pair search for large models.");
 
 (async () => {
   await pres.writeFile({ fileName: OUT });
