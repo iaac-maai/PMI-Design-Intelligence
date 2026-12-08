@@ -48,6 +48,62 @@ flowchart LR
 - **Direct**: the element's geometry was edited. **Indirect**: its geometry is the same, but its net volume changed because a neighbour now overlaps it. **Contact changed**: the bounding-box contact with a neighbour changed.
 - **Two-file mode**: elements are matched by GlobalId, and **added** and **removed** elements are reported.
 
+## The three components
+
+Each component is a Grasshopper Python 3 script with only its essential ports. Advanced ports stay hidden until you add them: zoom in on the component, click **⊕** and type the exact name. The [component guide](docs/component-wiring.md) lists every advanced option.
+
+### 1. Design Impact Engine: *what changed?*
+
+![Design Impact Engine on the Grasshopper canvas: an empty IFC panel (sample frame), Selection IfcColumn, GrowMm slider at 100, and the Summary panel](docs/figures/v05/component-engine.png)
+
+The Engine reads an IFC file, enlarges the selected elements and compares the result with the original. Every element is classified as **direct** (its geometry was edited), **indirect** (same geometry, but its net volume changed because a neighbour now overlaps it) or **unchanged**.
+
+| | Port | What it does |
+|---|---|---|
+| **Input** | `IFC` | Path to any `.ifc` file. Left empty, the built-in sample frame is used. |
+| **Input** | `Selection` | What to edit: an IFC class (`IfcColumn`), readable IDs (`C01, W12`), a GlobalId, or `all`. |
+| **Input** | `GrowMm` | Each side of the selection moves outwards by this many millimetres in plan. Negative values make elements thinner. |
+| **Output** | `Payload` | The full comparison with meshes (JSON, `pmi.design_geometry.v1`). Wire it to the Heatmap. |
+| **Output** | `Summary` | A readable report: source file, element count, net change, counts per class and the largest changes by ID. |
+| | Message bar | The answer at a glance, e.g. `Net +3.750 m³ \| 6 direct \| 7 indirect`. |
+
+Advanced inputs: `Revised` (compare two IFC files by GlobalId), `Axes` (`xyz` also grows the height), `Types`, `Toolkit`.
+
+### 2. Construction Impact Heatmap: *where did it change?*
+
+![Construction Impact Heatmap on the Grasshopper canvas: Payload from the Stream Filter, the Mode slider, the Highlight panel, and the Legend panel](docs/figures/v05/component-heatmap.png)
+
+The Heatmap draws the real IFC meshes in the Rhino viewport, coloured by change, volume or contact, with labels and a legend. It uses a display conduit, so nothing is baked and the Grasshopper preview stays off.
+
+| | Port | What it does |
+|---|---|---|
+| **Input** | `Payload` | From `Engine.Payload`, or from `Optimizer.SelectedPayload` through a Stream Filter. |
+| **Input** | `Mode` | `0` change classification · `1` gross volume · `2` net volume · `3` net change · `4` net change % · `5` contacts. |
+| **Input** | `Highlight` | IDs to outline in yellow, e.g. `C01`. Unknown IDs only give a warning. |
+| **Output** | `Legend` | The legend as text. The same legend is drawn in the viewport. |
+| | Viewport | Coloured meshes, element labels and blue rings on changed contacts. The view frames a newly loaded IFC automatically. |
+
+Advanced inputs: `Filter`, `Transparency`, `ShowLabels`, `ShowLegend`, `ShowContacts`, `ShowBaseline`, `Palette`. Advanced outputs give the geometry, colours and labels for baking.
+
+### 3. Multi-Objective Design Optimizer: *which trade-off?*
+
+![Multi-Objective Design Optimizer on the Grasshopper canvas: Selection, GrowValues 0, 50, 100, 150, the Run toggle, the SelectedScenario list, and the Table and Summary panels](docs/figures/v05/component-optimizer.png)
+
+The Optimizer evaluates several sizes of the same selection with the Engine, keeps the variants that meet the geometric constraints and marks the Pareto set. The exploration is deterministic. It is not machine learning.
+
+| | Port | What it does |
+|---|---|---|
+| **Input** | `IFC` | Same as the Engine. Empty means the sample frame. |
+| **Input** | `Selection` | The elements whose size varies. |
+| **Input** | `GrowValues` | Sizes to test, in mm (at most 12), e.g. `0, 50, 100, 150`. |
+| **Input** | `Run` | Button or Toggle. A rising edge evaluates every variant. |
+| **Input** | `SelectedScenario` | Index of the feasible variant to send to `SelectedPayload`. |
+| **Output** | `Table` | One line per variant with its objectives and a Pareto flag, e.g. `#2 \| grow +100 mm \| net_delta_m3=3.75 \| plan_area_m2=2.16 \| Pareto`. |
+| **Output** | `SelectedPayload` | The comparison for the chosen variant. Wire it to the Heatmap. |
+| **Output** | `Summary` | Counts, objectives, the selected variant, and what is *not* evaluated (cost, carbon, structure). |
+
+Advanced inputs: `Objectives` (default: minimise `net_delta_m3`, maximise `plan_area_m2`), `Constraints` (e.g. `{"indirect": {"max": 4}}`), `Axes`, `Types`, `Toolkit`.
+
 ## Install
 
 1. Download or clone this repository and keep the folder structure. The `.gh` file finds `toolkit/` by itself.
