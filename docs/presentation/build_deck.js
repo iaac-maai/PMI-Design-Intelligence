@@ -37,16 +37,30 @@ pres.defineSlideMaster({
   ],
 });
 pres.defineSlideMaster({
+  title: "PMI_COVER",
+  background: { color: C.background2 },
+  objects: [
+    { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.4, w: 8.8, h: 0.8,
+        fontSize: 38, bold: true, color: C.accent1, valign: "bottom", align: "left", margin: 0 }, text: "Title" } },
+    { placeholder: { options: { name: "body", type: "body", x: 0.6, y: 1.25, w: 8.8, h: 0.5,
+        fontSize: 16, color: C.text1, valign: "top", align: "left", margin: 0 }, text: "Subtitle" } },
+  ],
+});
+// Brand mark: the three Gantt modules of the motif, top right of every content slide.
+const MARK = [[0, C.accent1], [0.12, C.accent3], [0.24, C.accent2]].map(([dx, color], i) => (
+  { rect: { x: 9.0 + dx, y: 0.42 + i * 0.13, w: 0.26, h: 0.1, fill: { color }, line: { color } } }));
+pres.defineSlideMaster({
   title: "PMI_LIGHT",
   background: { color: C.background2 },
   margin: [0.4, 0.5, 0.5, 0.5],
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: 0.5, y: 0.3, w: 9.0, h: 0.75,
+    { placeholder: { options: { name: "title", type: "title", x: 0.5, y: 0.3, w: 8.3, h: 0.75,
         fontSize: 24, bold: true, color: C.accent1, valign: "middle", align: "left", margin: 0 }, text: "Title" } },
     { text: { text: "PMI Design Intelligence  ·  IAAC MaAI  ·  9 December 2026",
-        options: { x: 0.5, y: 5.22, w: 6.0, h: 0.25, fontSize: 9, color: "6B7280", margin: 0 } } },
+        options: { x: 0.5, y: 5.22, w: 6.0, h: 0.25, fontSize: 9, color: "6A7194", margin: 0 } } },
+    ...MARK,
   ],
-  slideNumber: { x: 9.05, y: 5.22, w: 0.45, h: 0.25, fontSize: 9, color: "6B7280", align: "right" },
+  slideNumber: { x: 9.05, y: 5.22, w: 0.45, h: 0.25, fontSize: 9, color: "6A7194", align: "right" },
 });
 
 let n = 0;
@@ -69,6 +83,17 @@ function picture(slide, file, x, y, h, aspect) {
     altText: file.replace("crop-", "").replace(".png", "").replace(/-/g, " ") });
   return h * aspect;
 }
+// The PMI motif: Gantt modules -> spatial transformation -> assembly.
+function motif(slide, x, y, w, labels) {
+  const h = w * 760 / 2400;
+  slide.addImage({ path: FIG + "pmi-motif.png", x, y, w, h, objectName: name("motif"),
+    altText: "PMI motif: Gantt modules become stacked spatial layers, then an assembled building" });
+  if (labels) {
+    [[0.148, "GANTT MODULES"], [0.475, "SPATIAL TRANSFORMATION"], [0.83, "ASSEMBLY"]].forEach(([f, t]) =>
+      text(slide, t, { x: x + f * w - 1.2, y: y + h + 0.02, w: 2.4, h: 0.28, align: "center", fontSize: 10,
+        bold: true, color: C.accent1, fontFace: THEME.headFontFace, charSpacing: 1 }));
+  }
+}
 function arrow(slide, x1, y, x2) {
   slide.addShape(pres.shapes.LINE, { x: x1, y, w: x2 - x1, h: 0, objectName: name("arrow"),
     line: { color: C.accent1, width: 1.5, endArrowType: "triangle" } });
@@ -77,14 +102,15 @@ function arrow(slide, x1, y, x2) {
 // ---------------------------------------------------------------- Speaker 1
 pres.addSection({ title: "Ahmed Belahcen — Why and what" });
 
-let s = pres.addSlide({ masterName: "PMI_DARK", sectionTitle: "Ahmed Belahcen — Why and what" });
+let s = pres.addSlide({ masterName: "PMI_COVER", sectionTitle: "Ahmed Belahcen — Why and what" });
 s.addText("PMI Design Intelligence", { placeholder: "title" });
 s.addText("See the construction impact of a design change, on any IFC model, inside Rhino and Grasshopper",
   { placeholder: "body" });
-text(s, "Ahmed Belahcen  ·  Chloe Hraibeh  ·  Nandini Rathod", { x: 0.6, y: 4.4, w: 8.8, h: 0.3,
-  fontSize: 14, bold: true, color: C.background1 });
-text(s, "IAAC MaAI  ·  Final presentation  ·  9 December 2026", { x: 0.6, y: 4.78, w: 8.8, h: 0.3,
-  fontSize: 12, color: C.accent3 });
+motif(s, 1.4, 1.95, 7.2, true);
+text(s, "Ahmed Belahcen  ·  Chloe Hraibeh  ·  Nandini Rathod", { x: 0.6, y: 4.72, w: 5.6, h: 0.3,
+  fontSize: 13, bold: true, color: C.accent2 });
+text(s, "IAAC MaAI  ·  Final presentation  ·  9 December 2026", { x: 5.6, y: 4.72, w: 3.8, h: 0.3,
+  fontSize: 11, color: "6A7194", align: "right" });
 s.addNotes("AHMED (speaker 1). Introduce the team and the tool in one sentence: PMI Design Intelligence shows, while you design, what a change does to the rest of the building. It runs in Rhino 8 and Grasshopper and reads any IFC file.");
 
 s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Ahmed Belahcen — Why and what" });
@@ -98,7 +124,7 @@ stats.forEach(([big, label, sub], i) => {
   text(s, big, { x: x + 0.25, y: 1.65, w: 2.3, h: 1.0, fontSize: 40, bold: true,
     color: i === 1 ? C.accent2 : C.accent1, fontFace: THEME.headFontFace });
   text(s, label, { x: x + 0.25, y: 2.65, w: 2.3, h: 0.4, fontSize: 16, bold: true, color: C.text1 });
-  text(s, sub, { x: x + 0.25, y: 3.1, w: 2.3, h: 0.8, fontSize: 13, color: "4B5563" });
+  text(s, sub, { x: x + 0.25, y: 3.1, w: 2.3, h: 0.8, fontSize: 13, color: "3D4566" });
   if (i < 2) arrow(s, x + 2.82, 2.75, x + 3.08);
 });
 text(s, "Designers see geometry. The knock-on effect on neighbouring elements and quantities usually appears late, in clash detection or estimation.",
@@ -118,7 +144,7 @@ goals.forEach(([head, body], i) => {
   card(s, x, y, 4.4, 1.6, C.background1);
   badge(s, x + 0.25, y + 0.3, 0.6, i === 3 ? C.accent2 : C.accent1, String(i + 1), 18);
   text(s, head, { x: x + 1.05, y: y + 0.25, w: 3.15, h: 0.4, fontSize: 16, bold: true, color: C.text1 });
-  text(s, body, { x: x + 1.05, y: y + 0.68, w: 3.15, h: 0.8, fontSize: 13, color: "4B5563" });
+  text(s, body, { x: x + 1.05, y: y + 0.68, w: 3.15, h: 0.8, fontSize: 13, color: "3D4566" });
 });
 s.addNotes("AHMED (speaker 1). Four goals. One: make propagation visible. Two: work on the model the team already has, any IFC. Three: support a decision by comparing variants. Four: stay transparent, so a designer can trust and check every number.");
 
@@ -167,7 +193,7 @@ function componentSlide(title, file, aspect, ins, outs, advanced, notes) {
   };
   column(0.5, "Inputs", ins, C.accent1);
   const end = column(5.2, "Outputs", outs, C.accent2);
-  text(sl, advanced, { x: 5.2, y: end + 0.05, w: 4.3, h: 0.26, fontSize: 9.5, italic: true, color: "6B7280",
+  text(sl, advanced, { x: 5.2, y: end + 0.05, w: 4.3, h: 0.26, fontSize: 9.5, italic: true, color: "6A7194",
     valign: "middle" });
   sl.addNotes(notes);
 }
@@ -220,7 +246,7 @@ steps.forEach(([head, body, file], i) => {
   card(s, x, 1.35, 1.6, 1.75, i === 0 ? C.accent3 : C.background1);
   text(s, head, { x: x + 0.12, y: 1.45, w: 1.36, h: 0.4, fontSize: 15, bold: true, color: C.accent1 });
   text(s, body, { x: x + 0.12, y: 1.85, w: 1.36, h: 0.85, fontSize: 11, color: C.text1 });
-  text(s, file, { x: x + 0.12, y: 2.72, w: 1.36, h: 0.3, fontSize: 9, color: "6B7280", fontFace: "Courier New" });
+  text(s, file, { x: x + 0.12, y: 2.72, w: 1.36, h: 0.3, fontSize: 9, color: "6A7194", fontFace: "Courier New" });
   if (i < 4) arrow(s, x + 1.62, 2.22, x + 1.82);
 });
 s.addShape(pres.shapes.LINE, { x: 8.15, y: 3.1, w: 0, h: 0.45, objectName: name("arrow"),
@@ -248,7 +274,7 @@ classes.forEach(([fill, head, body], i) => {
   const y = 2.2 + i * 0.95;
   badge(s, 0.5, y, 0.55, fill, "", 12);
   text(s, head, { x: 1.25, y, w: 3.8, h: 0.32, fontSize: 15, bold: true, color: C.text1 });
-  text(s, body, { x: 1.25, y: y + 0.32, w: 3.8, h: 0.55, fontSize: 12, color: "4B5563" });
+  text(s, body, { x: 1.25, y: y + 0.32, w: 3.8, h: 0.55, fontSize: 12, color: "3D4566" });
 });
 text(s, "Who keeps an overlap", { x: 5.5, y: 1.2, w: 4.0, h: 0.4, fontSize: 15, bold: true, color: C.accent1 });
 ["Footing · Slab", "Column · Pile", "Wall", "Beam", "Other"].forEach((label, i) => {
@@ -258,7 +284,7 @@ text(s, "Who keeps an overlap", { x: 5.5, y: 1.2, w: 4.0, h: 0.4, fontSize: 15, 
     color: i === 0 ? C.background1 : C.text1, valign: "middle" });
 });
 text(s, "Overlaps sampled on a 2 cm voxel lattice. Ties go to the first ID.",
-  { x: 5.5, y: 4.75, w: 4.0, h: 0.35, fontSize: 11, color: "6B7280" });
+  { x: 5.5, y: 4.75, w: 4.0, h: 0.35, fontSize: 11, color: "6A7194" });
 s.addNotes("CHLOE (speaker 2). Gross volume is exact. Where two elements overlap, the higher-priority one keeps the shared volume: footings and slabs first, then columns, walls, beams. That is why widening a column makes the beams lose net volume: they become indirect. Overlaps are sampled on a 2 centimetre voxel lattice, which is exact for rectangular elements aligned with the axes and approximate otherwise.");
 
 s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Chloe Hraibeh — How it works" });
@@ -266,7 +292,7 @@ s.addText("Check on a sample frame: columns +100 mm", { placeholder: "title" });
 picture(s, "crop-frame-classification.png", 0.5, 1.25, 3.75, 1.515);
 text(s, "+3.750 m³", { x: 6.4, y: 1.3, w: 3.1, h: 0.8, fontSize: 36, bold: true, color: C.accent1,
   fontFace: THEME.headFontFace });
-text(s, "net concrete, whole frame", { x: 6.4, y: 2.05, w: 3.1, h: 0.3, fontSize: 13, color: "4B5563" });
+text(s, "net concrete, whole frame", { x: 6.4, y: 2.05, w: 3.1, h: 0.3, fontSize: 13, color: "3D4566" });
 text(s, [
   { text: "6 columns direct: +0.660 m³ each", options: { bullet: true, breakLine: true } },
   { text: "7 beams indirect: −0.030 m³ each", options: { bullet: true, breakLine: true } },
@@ -286,8 +312,8 @@ s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Nandini Rathod — D
 s.addText("Any IFC: a real duplex house", { placeholder: "title" });
 const w1 = picture(s, "crop-duplex-slab-s11.png", 0.5, 1.25, 3.0, 1.067);
 picture(s, "crop-duplex-s11-affected-only.png", 0.5 + w1 + 0.3, 1.25, 3.0, 1.337);
-text(s, "Whole model", { x: 0.5, y: 4.3, w: w1, h: 0.3, fontSize: 11, color: "6B7280" });
-text(s, "Filtered to the changed elements", { x: 0.8 + w1, y: 4.3, w: 4.0, h: 0.3, fontSize: 11, color: "6B7280" });
+text(s, "Whole model", { x: 0.5, y: 4.3, w: w1, h: 0.3, fontSize: 11, color: "6A7194" });
+text(s, "Filtered to the changed elements", { x: 0.8 + w1, y: 4.3, w: 4.0, h: 0.3, fontSize: 11, color: "6A7194" });
 text(s, [
   { text: "IFC2X3 from another authoring tool, 97 structural elements read in about 6 s.", options: { breakLine: true } },
   { text: "Floor slab S11 extended by 100 mm: 1 direct, 9 indirect (2 beams, 1 member, 6 walls), net +0.488 m³." }],
@@ -301,7 +327,7 @@ const chartBase = {
   x: 0.5, y: 1.3, w: 4.3, h: 2.9, barDir: "col", showValue: true, dataLabelPosition: "outEnd",
   dataLabelFontSize: 11, dataLabelFontFace: "+mn-lt", dataLabelColor: HEX.dk1,
   catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt", titleFontFace: "+mn-lt",
-  catAxisLabelColor: "4B5563", valAxisLabelColor: "4B5563", catAxisLabelFontSize: 11, valAxisLabelFontSize: 10,
+  catAxisLabelColor: "3D4566", valAxisLabelColor: "3D4566", catAxisLabelFontSize: 11, valAxisLabelFontSize: 10,
   valGridLine: { color: "E5E7EB", size: 0.5 }, catGridLine: { style: "none" }, showLegend: false,
   showTitle: true, titleFontSize: 13, titleColor: HEX.dk1,
 };
@@ -329,7 +355,7 @@ text(s, [
   { text: "Limits", options: { bullet: { type: "number" } } }],
   { x: 6.55, y: 1.85, w: 2.95, h: 2.2, fontSize: 13, color: C.text1, paraSpaceAfter: 6, valign: "top" });
 text(s, "Captured from Rhino 8 and Grasshopper running the V05 definition. Also in the repo: docs/demo.mp4.",
-  { x: 6.55, y: 4.1, w: 2.95, h: 0.8, fontSize: 11, color: "6B7280" });
+  { x: 6.55, y: 4.1, w: 2.95, h: 0.8, fontSize: 11, color: "6A7194" });
 s.addNotes("NANDINI (speaker 3). Click the video to play it (1 min 37 s, captions, no sound). Narrate over it: sample frame, Engine, Heatmap, the real duplex IFC, then the Optimizer. If the video fails, run the live demo from PMI_Design_Intelligence_V05.gh following docs/video-script.md.");
 
 s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Nandini Rathod — Demo, limits" });
@@ -354,10 +380,12 @@ text(s, [
   { x: 5.3, y: 1.85, w: 4.0, h: 3.0, fontSize: 13, color: C.text1, paraSpaceAfter: 6, valign: "top" });
 s.addNotes("NANDINI (speaker 3). Be explicit about limits. The tool is geometric: it does not estimate cost, carbon or duration, and it does not check structure or reinforcement. Feasible only means the geometric constraints are met. Overlaps are sampled and contacts are approximated with bounding boxes. Growth is exact for rectangular axis-aligned elements. Large models are slower, and many downloaded IFCs label elements as proxies.");
 
-s = pres.addSlide({ masterName: "PMI_DARK", sectionTitle: "Nandini Rathod — Demo, limits" });
+s = pres.addSlide({ masterName: "PMI_COVER", sectionTitle: "Nandini Rathod — Demo, limits" });
 s.addText("Thank you", { placeholder: "title" });
-s.addText([{ text: "github.com/ahmedbelahcen-cmd/PMI-Design-Intelligence",
-             options: { hyperlink: { url: "https://github.com/ahmedbelahcen-cmd/PMI-Design-Intelligence" }, breakLine: true } },
+motif(s, 1.4, 2.15, 7.2, false);
+text(s, "Questions welcome", { x: 0.6, y: 4.65, w: 8.8, h: 0.4, fontSize: 18, bold: true, color: C.accent2 });
+s.addText([{ text: "github.com/iaac-maai/PMI-Design-Intelligence",
+             options: { hyperlink: { url: "https://github.com/iaac-maai/PMI-Design-Intelligence" }, breakLine: true } },
            { text: "Repository · documentation · demo video · sample IFC" }], { placeholder: "body" });
 s.addNotes("NANDINI (speaker 3). Close: the repository contains the Grasshopper definition, the toolkit, the documentation, the sample IFC and the video. Open for questions. Next steps we would take: cost and carbon factors per material, exact contact faces, and faster pair search for large models.");
 
