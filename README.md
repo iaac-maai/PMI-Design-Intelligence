@@ -10,6 +10,8 @@ A Rhino 8 / Grasshopper tool that shows the construction impact of a design chan
 
 **Demo video:** [docs/demo.mp4](docs/demo.mp4) (1 min 37 s, captions, captured from Rhino 8 running the V05 definition).
 
+**Motion overview:** [docs/pmi-impact-motion.mp4](docs/pmi-impact-motion.mp4) (61 s, brand colours, explains the impact of the three components).
+
 > Research prototype. Results are **geometric only**: no cost, carbon, structural or reinforcement validation. See [Limits](#limits).
 
 ## Objectives
