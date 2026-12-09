@@ -200,36 +200,38 @@ function componentSlide(title, file, aspect, ins, outs, advanced, notes) {
   sl.addNotes(notes);
 }
 
-componentSlide("Design Impact Engine — what changed?", "component-engine.png", 1846 / 424,
-  [["IFC", "Any .ifc path; empty = built-in sample frame"],
+componentSlide("Design Impact Engine — what changed?", "../v06/component-engine.png", 1518 / 473,
+  [["IFC", "Any .ifc path, or sample = built-in frame"],
    ["Selection", "IfcColumn, IDs like C01, a GlobalId or all"],
    ["GrowMm", "Each side of the selection moves out by Δ mm"]],
   [["Payload", "Comparison + meshes, wired to the Heatmap"],
    ["Summary", "Net change, then the largest changes by ID"],
-   ["Message bar", "Net +3.750 m³ | 6 direct | 7 indirect"]],
-  "Advanced inputs (⊕): Revised · Axes · Types · Toolkit",
-  "AHMED (speaker 1). This is the Engine as it sits on the canvas. Three inputs. IFC: any file path; left empty it uses our sample frame. Selection: what to edit, by IFC class, by readable ID such as C01, by GlobalId, or all. GrowMm: how far each side moves out. Two outputs: Payload, the full comparison with meshes that feeds the Heatmap, and Summary, the readable report. The message bar gives the answer at a glance: net plus 3.75 cubic metres, 6 direct, 7 indirect. Advanced inputs, such as a second Revised IFC for two-file comparison, are hidden until needed.");
+   ["Message", "Net +3.750 m³ | 6 direct | 7 indirect"]],
+  "Hops component → /pmi/engine · also wired: Revised (none) · Types (default)",
+  "AHMED (speaker 1). This is the Engine as a Hops component: the hop icon at the bottom shows it is calling our local Python server. Three inputs matter. IFC: any file path, or the word sample for our test frame. Selection: what to edit, by IFC class, by readable ID such as C01, by GlobalId, or all. GrowMm: how far each side moves out. Outputs: Payload, the full comparison with meshes that feeds the Heatmap; Summary, the readable report; and Message, the answer at a glance: net plus 3.75 cubic metres, 6 direct, 7 indirect. Hops needs every input wired, so Revised and Types are set to none and default.");
 
-componentSlide("Construction Impact Heatmap — where?", "component-heatmap.png", 1496 / 401,
+componentSlide("Construction Impact Heatmap — where?", "../v06/component-heatmap.png", 758 / 330,
   [["Payload", "From the Engine or Optimizer (Stream Filter)"],
    ["Mode", "0 change · 1–2 volume · 3–4 Δ net · 5 contacts"],
-   ["Highlight", "IDs to outline in yellow, e.g. C01"]],
-  [["Legend", "Legend text, also drawn in the viewport"],
-   ["Viewport", "IFC meshes, labels, contact rings, no bake"]],
-  "Advanced: Filter · Transparency · ShowLabels · Palette",
-  "AHMED (speaker 1). The Heatmap takes the Payload, coming from the Engine or from the Optimizer through a Stream Filter. Mode picks the colouring: 0 is the change classification, 1 and 2 gross and net volume, 3 and 4 the net change, 5 the contacts. Highlight outlines any element by its ID. The visible output is the viewport itself: a display conduit draws the real IFC meshes, labels and contact rings without baking anything. The Legend output gives the same legend as text.");
+   ["Highlight", "IDs to outline, e.g. C01, or none"],
+   ["Units", "Rhino model units: m, cm or mm"]],
+  [["Meshes, Colors", "IFC meshes + colours → Custom Preview"],
+   ["Label outputs", "LabelPoints + LabelText → Text Tag 3D"],
+   ["Legend", "Mode, total net change, colour key"]],
+  "Hops component → /pmi/heatmap · also: ElementIDs output",
+  "AHMED (speaker 1). The Heatmap takes the Payload, from the Engine or from the Optimizer through a Stream Filter. Mode picks the colouring: 0 is the change classification, 1 and 2 gross and net volume, 3 and 4 the net change, 5 the contacts. Highlight outlines an element by its ID. Because Hops returns data and geometry, the Heatmap sends back the real IFC meshes with their colours, which a Custom Preview draws, and label points and text for a Text Tag 3D. Units makes the server scale metres to the Rhino model units.");
 
-componentSlide("Multi-Objective Design Optimizer — which trade-off?", "component-optimizer.png", 1916 / 595,
+componentSlide("Multi-Objective Optimizer — which trade-off?", "../v06/component-optimizer.png", 1004 / 262,
   [["IFC", "Same as the Engine"],
    ["Selection", "Elements whose size varies"],
    ["GrowValues", "Sizes to test, in mm (up to 12)"],
-   ["Run", "Toggle or button: evaluates every variant"],
+   ["Run", "Toggle: evaluates every variant"],
    ["SelectedScenario", "Index of the variant to send out"]],
   [["Table", "One line per variant, Pareto flagged"],
    ["SelectedPayload", "Chosen variant, for the Heatmap"],
-   ["Summary", "Counts, objectives, what is not evaluated"]],
-  "Advanced: Objectives · Constraints · Axes · Types",
-  "AHMED (speaker 1). The Optimizer reads the same IFC and Selection, plus a list of sizes to test: here 0, 50, 100 and 150 millimetres. Run evaluates every variant with the same engine. The Table lists each variant with its objectives, by default net concrete added, to minimise, and column plan area, to maximise, and flags the Pareto set. SelectedScenario sends one variant to the Heatmap. Objectives and constraints are advanced inputs. Then hand over to Chloe for the architecture.");
+   ["Message", "4 feasible | 4 Pareto | #0 selected"]],
+  "Hops component → /pmi/optimizer · also wired: Objectives · Constraints",
+  "AHMED (speaker 1). The Optimizer is the third Hops component. It reads the same IFC and Selection, plus a list of sizes to test: here 0, 50, 100 and 150 millimetres. Run evaluates every variant on the server with the same engine. The Table lists each variant with its objectives, by default net concrete added, to minimise, and column plan area, to maximise, and flags the Pareto set. SelectedScenario sends one variant to the Heatmap. Then hand over to Chloe for the architecture.");
 
 // ---------------------------------------------------------------- Speaker 2
 pres.addSection({ title: "Chloe Hraibeh — How it works" });
@@ -254,14 +256,49 @@ steps.forEach(([head, body, file], i) => {
 s.addShape(pres.shapes.LINE, { x: 8.15, y: 3.1, w: 0, h: 0.45, objectName: name("arrow"),
   line: { color: C.accent1, width: 1.5, endArrowType: "triangle" } });
 card(s, 5.65, 3.6, 3.85, 1.35, C.accent1);
-text(s, "Heatmap · Rhino display conduit", { x: 5.8, y: 3.7, w: 3.55, h: 0.4, fontSize: 14, bold: true, color: C.background1 });
-text(s, "Payload JSON → meshes, labels, rings and legend drawn in the viewport. No Custom Preview needed.",
+text(s, "Heatmap · Hops → Custom Preview", { x: 5.8, y: 3.7, w: 3.55, h: 0.4, fontSize: 14, bold: true, color: C.background1 });
+text(s, "Payload JSON → coloured IFC meshes, label points and legend, drawn by Custom Preview and Text Tag 3D.",
   { x: 5.8, y: 4.1, w: 3.55, h: 0.8, fontSize: 11, color: C.background1 });
 card(s, 0.5, 3.6, 4.9, 1.35, C.background1);
 text(s, "Optimizer loop", { x: 0.65, y: 3.7, w: 4.6, h: 0.4, fontSize: 14, bold: true, color: C.accent2 });
 text(s, "For each GrowValue: grow → evaluate → compare. Keep variants that meet the constraints, rank them on the objectives, and send the selected one to the Heatmap.",
   { x: 0.65, y: 4.1, w: 4.6, h: 0.8, fontSize: 11, color: C.text1 });
-s.addNotes("CHLOE (speaker 2). The architecture is a pipeline. ifcopenshell turns the IFC into triangle meshes in world coordinates, in metres, and we give each element a readable ID. The selection is grown by delta millimetres. Evaluate computes exact mesh volumes and samples overlaps. Compare classifies each element. The payload goes to the Heatmap, which draws directly in the viewport through a display conduit. The Optimizer repeats the same pipeline for several values. Thin Grasshopper scripts, all logic in a Python toolkit that is tested outside Rhino too.");
+s.addNotes("CHLOE (speaker 2). The architecture is a pipeline. ifcopenshell turns the IFC into triangle meshes in world coordinates, in metres, and we give each element a readable ID. The selection is grown by delta millimetres. Evaluate computes exact mesh volumes and samples overlaps. Compare classifies each element. The payload goes to the Heatmap, which returns the coloured meshes, labels and legend. The Optimizer repeats the same pipeline for several values. All of this runs in one Python toolkit, behind the three Hops components: next slide.");
+
+s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Chloe Hraibeh — How it works" });
+s.addText("Hops: Grasshopper calls our Python server", { placeholder: "title" });
+const hopsFlow = [
+  ["Grasshopper", "3 Hops components on the V06 canvas", C.accent3],
+  ["HTTP · JSON", "localhost:5000 · /pmi/engine, /heatmap, /optimizer", C.background1],
+  ["pmi_hops.py", "ghhops-server + Flask, one endpoint per component", C.background1],
+  ["Toolkit", "ifcopenshell + numpy: load, grow, evaluate, compare", C.background1],
+];
+hopsFlow.forEach(([head, body, fill], i) => {
+  const x = 0.5 + i * 2.3;
+  card(s, x, 1.3, 2.0, 1.35, fill);
+  text(s, head, { x: x + 0.12, y: 1.38, w: 1.76, h: 0.4, fontSize: 14, bold: true, color: C.accent1 });
+  text(s, body, { x: x + 0.12, y: 1.78, w: 1.76, h: 0.8, fontSize: 10.5, color: C.text1 });
+  if (i < 3) arrow(s, x + 2.02, 1.98, x + 2.28);
+});
+text(s, "results back: Payload · Summary · meshes · Table", { x: 2.8, y: 2.7, w: 6.7, h: 0.28, fontSize: 10,
+  italic: true, color: "6A7194", align: "right" });
+card(s, 0.5, 3.1, 4.4, 1.95, C.background1);
+text(s, "What Hops gives us", { x: 0.65, y: 3.18, w: 4.1, h: 0.36, fontSize: 14, bold: true, color: C.accent1 });
+text(s, [
+  { text: "Components hold no code: one versioned server file", options: { bullet: true, breakLine: true } },
+  { text: "Full CPython 3 with ifcopenshell, outside Rhino", options: { bullet: true, breakLine: true } },
+  { text: "Same numbers as V05: +3.750 m³, 6 direct, 7 indirect", options: { bullet: true, breakLine: true } },
+  { text: "The server could move to another machine", options: { bullet: true } }],
+  { x: 0.65, y: 3.55, w: 4.1, h: 1.45, fontSize: 11.5, color: C.text1, paraSpaceAfter: 3, valign: "top" });
+card(s, 5.1, 3.1, 4.4, 1.95, C.accent4);
+text(s, "What to remember", { x: 5.25, y: 3.18, w: 4.1, h: 0.36, fontSize: 14, bold: true, color: C.accent2 });
+text(s, [
+  { text: "Start the server first: python hops/pmi_hops.py", options: { bullet: true, breakLine: true } },
+  { text: "Every input is wired: sample, none, default", options: { bullet: true, breakLine: true } },
+  { text: "Hops returns geometry: Custom Preview draws it", options: { bullet: true, breakLine: true } },
+  { text: "V05 script components kept as a fallback", options: { bullet: true } }],
+  { x: 5.25, y: 3.55, w: 4.1, h: 1.45, fontSize: 11.5, color: C.text1, paraSpaceAfter: 3, valign: "top" });
+s.addNotes("CHLOE (speaker 2). The three components are Hops components. A Hops component holds no code: it sends its inputs as JSON to an address, here our local server on port 5000, one endpoint per component. The server, pmi_hops.py, is built with ghhops-server and Flask, and calls the same toolkit as before: ifcopenshell and numpy in a full CPython 3. The results come back to Grasshopper: payloads, reports, and for the Heatmap the coloured meshes. We checked that V06 on Hops gives exactly the V05 numbers. Two practical points: the server must be running before you open the definition, and Hops needs every input wired, so optional inputs take words like sample, none or default. The V05 script version stays in the repository as a fallback.");
 
 s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Chloe Hraibeh — How it works" });
 s.addText("How the numbers are computed", { placeholder: "title" });
@@ -356,9 +393,9 @@ text(s, [
   { text: "Optimizer: four variants, Pareto", options: { bullet: { type: "number" }, breakLine: true } },
   { text: "Limits", options: { bullet: { type: "number" } } }],
   { x: 6.55, y: 1.85, w: 2.95, h: 2.2, fontSize: 13, color: C.text1, paraSpaceAfter: 6, valign: "top" });
-text(s, "Captured from Rhino 8 and Grasshopper running the V05 definition. Also in the repo: docs/demo.mp4.",
+text(s, "Captured with the V05 script components. The V06 Hops version gives the same numbers. Also in the repo: docs/demo.mp4.",
   { x: 6.55, y: 4.1, w: 2.95, h: 0.8, fontSize: 11, color: "6A7194" });
-s.addNotes("NANDINI (speaker 3). Click the video to play it (1 min 37 s, captions, no sound). Narrate over it: sample frame, Engine, Heatmap, the real duplex IFC, then the Optimizer. If the video fails, run the live demo from PMI_Design_Intelligence_V05.gh following docs/video-script.md.");
+s.addNotes("NANDINI (speaker 3). Click the video to play it (1 min 37 s, captions, no sound). Narrate over it: sample frame, Engine, Heatmap, the real duplex IFC, then the Optimizer. For a live demo, start the server with python hops/pmi_hops.py and open PMI_Design_Intelligence_V06_Hops.gh. If the server cannot start, use PMI_Design_Intelligence_V05.gh, which needs no server.");
 
 s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Nandini Rathod — Demo, limits" });
 s.addText("Limits of the tool", { placeholder: "title" });
@@ -388,8 +425,8 @@ motif(s, 1.4, 2.15, 7.2, false);
 text(s, "Questions welcome", { x: 0.6, y: 4.65, w: 8.8, h: 0.4, fontSize: 18, bold: true, color: C.accent2 });
 s.addText([{ text: "github.com/iaac-maai/PMI-Design-Intelligence",
              options: { hyperlink: { url: "https://github.com/iaac-maai/PMI-Design-Intelligence" }, breakLine: true } },
-           { text: "Repository · documentation · demo video · sample IFC" }], { placeholder: "body" });
-s.addNotes("NANDINI (speaker 3). Close: the repository contains the Grasshopper definition, the toolkit, the documentation, the sample IFC and the video. Open for questions. Next steps we would take: cost and carbon factors per material, exact contact faces, and faster pair search for large models.");
+           { text: "Repository · Hops server · documentation · demo video · sample IFC" }], { placeholder: "body" });
+s.addNotes("NANDINI (speaker 3). Close: the repository contains the Hops server, the V06 and V05 Grasshopper definitions, the toolkit, the documentation, the sample IFC and the video. Open for questions. Next steps we would take: cost and carbon factors per material, exact contact faces, and faster pair search for large models.");
 
 (async () => {
   await pres.writeFile({ fileName: OUT });
