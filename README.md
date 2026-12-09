@@ -12,6 +12,8 @@ A Rhino 8 / Grasshopper tool that shows the construction impact of a design chan
 
 **Motion overview:** [docs/pmi-impact-motion.mp4](docs/pmi-impact-motion.mp4) (68 s, brand colours, explains the impact of the three components and how they run on Hops).
 
+**Interactive presentation:** [site/](site/) is a one-page site with sliders, orbiting models and a clickable Pareto chart. From the repository folder run `python -m http.server 8080` and open http://localhost:8080/site/.
+
 > Research prototype. Results are **geometric only**: no cost, carbon, structural or reinforcement validation. See [Limits](#limits).
 
 ## Objectives

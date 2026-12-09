@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMI Design Intelligence</title>
+<link rel="icon" href="../docs/brand/pmi-logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+<nav id="dots" aria-label="Sections"></nav>
+<div id="hint">← → or scroll · <b>F</b> full screen</div>
+
+<!-- 0 · Hero -->
+<section class="slide cream" id="s-hero" data-title="Start">
+  <canvas class="floaters"></canvas>
+  <div class="hero">
+    <img class="logo reveal" src="../docs/brand/pmi-logo.png" alt="PMI">
+    <h1 class="reveal d1">Design Intelligence</h1>
+    <p class="lead reveal d2">See the construction impact of every design change, on any IFC model, inside Rhino and Grasshopper.</p>
+    <div class="motif reveal d3">
+      <img src="../docs/figures/v05/pmi-motif.png" alt="Gantt modules, spatial transformation, assembly">
+      <div class="motif-labels"><span>Gantt modules</span><span>Spatial transformation</span><span>Assembly</span></div>
+    </div>
+    <p class="team reveal d4">Ahmed Belahcen · Chloe Hraibeh · Nandini Rathod — IAAC MaAI · 9 December 2026</p>
+    <button class="cta reveal d4" data-go="1">Start ▸</button>
+  </div>
+</section>
+
+<!-- 1 · Problem -->
+<section class="slide cream" id="s-problem" data-title="Problem">
+  <div class="split">
+    <div>
+      <p class="kicker">The problem</p>
+      <h2>You change <em>one</em> element.<br>The whole structure feels it.</h2>
+      <p class="body">Widen a column and the beams that frame into it lose volume, the slab gains new contacts, the quantities change. Designers see the edit, not its knock-on effects.</p>
+      <p class="body muted">Click a column in the plan →</p>
+    </div>
+    <div class="plan-wrap">
+      <svg id="plan" viewBox="0 0 620 360" aria-label="Plan of a frame: click a column"></svg>
+      <div class="plan-legend">
+        <span><i style="background:var(--red)"></i>direct</span>
+        <span><i style="background:var(--amber)"></i>indirect</span>
+        <span><i style="background:var(--green)"></i>unchanged</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · Three questions -->
+<section class="slide cream" id="s-three" data-title="3 questions">
+  <h2 class="center reveal">3 components. 3 questions.</h2>
+  <div class="cards3">
+    <button class="qcard blue reveal d1" data-go="3"><span class="num">01</span><b>What changed?</b><small>Design Impact Engine</small><i class="sq"></i></button>
+    <button class="qcard red reveal d2" data-go="4"><span class="num">02</span><b>Where?</b><small>Construction Impact Heatmap</small><i class="sq"></i></button>
+    <button class="qcard ink reveal d3" data-go="6"><span class="num">03</span><b>Which trade-off?</b><small>Multi-Objective Optimizer</small><i class="sq"></i></button>
+  </div>
+  <p class="center muted reveal d4">Deterministic geometry, not machine learning. Click a card.</p>
+</section>
+
+<!-- 3 · Engine -->
+<section class="slide cream" id="s-engine" data-title="Engine">
+  <header class="shead"><span class="badge">1</span><div><h2>Design Impact Engine</h2><p>What changed?</p></div></header>
+  <div class="split wide">
+    <div class="viewer"><img id="eng-img" src="frames/f026.webp" alt="Sample frame in Rhino"><div class="shadow"></div></div>
+    <div class="panel">
+      <label class="slider-label">GrowMm <b id="eng-mm">0 mm</b></label>
+      <input type="range" id="eng-slider" min="0" max="100" step="1" value="0" aria-label="Grow columns in millimetres">
+      <p class="tiny muted">Selection = <code>IfcColumn</code> · every side of the 6 columns moves out</p>
+      <p class="kicker">Net concrete, whole frame</p>
+      <div class="big" id="eng-net">+0.000 m³</div>
+      <div class="bars">
+        <div class="bar"><i id="bar-d" style="background:var(--red)"></i><span id="lab-d">0 direct</span></div>
+        <div class="bar"><i id="bar-i" style="background:var(--amber)"></i><span id="lab-i">0 indirect</span></div>
+      </div>
+      <div class="formula" id="eng-formula"></div>
+      <button class="ghost" id="eng-check">Show the hand check</button>
+      <div class="check" id="eng-check-box" hidden>
+        Column: (0.6² − 0.4²) × 3.3 = <b>+0.660 m³</b><br>
+        Beam: 2 × 0.1 × 0.3 × 0.5 = <b>−0.030 m³</b><br>
+        6 × 0.660 − 7 × 0.030 = <b>+3.750 m³</b> ✓ the tool matches exactly
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · Heatmap -->
+<section class="slide ink" id="s-heat" data-title="Heatmap">
+  <header class="shead dark"><span class="badge">2</span><div><h2>Construction Impact Heatmap</h2><p>Where did it change?</p></div></header>
+  <div class="split wide">
+    <div class="viewer drag" id="heat-viewer"><div class="spot"></div><img id="heat-img" src="frames/f040.webp" alt="Heatmap in Rhino" draggable="false"><span class="drag-hint">⟲ drag to rotate</span></div>
+    <div class="panel dark">
+      <div class="seg" id="heat-modes">
+        <button class="on" data-mode="0">Mode 0 · Classification</button>
+        <button data-mode="3">Mode 3 · Net change</button>
+        <button data-mode="h">Highlight C01</button>
+      </div>
+      <ul class="legend" id="heat-legend"></ul>
+      <p class="body light">The Heatmap draws the <b>real IFC meshes</b> in the Rhino viewport. Blue rings mark contacts that changed. Labels give every element its readable ID.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Any IFC -->
+<section class="slide cream" id="s-duplex" data-title="Any IFC">
+  <header class="shead"><span class="badge">+</span><div><h2>Any IFC. A real building.</h2><p>Duplex house · IFC2X3 from another authoring tool · 97 structural elements</p></div></header>
+  <div class="split wide">
+    <div class="viewer drag" id="dup-viewer"><img id="dup-img" src="frames/f067.webp" alt="Duplex in Rhino" draggable="false"><span class="drag-hint" id="dup-hint">move the slider</span></div>
+    <div class="panel">
+      <label class="slider-label">Slab S11 <b id="dup-mm">0 mm</b></label>
+      <input type="range" id="dup-slider" min="0" max="100" step="20" value="0" aria-label="Extend slab S11">
+      <div class="big" id="dup-net">+0.000 m³</div>
+      <div class="tiles">
+        <div class="tile red"><b id="dup-d">0</b><span>direct</span></div>
+        <div class="tile amber"><b id="dup-i">0</b><span>indirect</span></div>
+      </div>
+      <p class="body" id="dup-note">One floor slab extended on every edge. Nothing was rebuilt: the tool reads the IFC as it is.</p>
+      <button class="ghost" id="dup-orbit">⟲ Orbit the result</button>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · Optimizer -->
+<section class="slide cream" id="s-opt" data-title="Optimizer">
+  <header class="shead"><span class="badge">3</span><div><h2>Multi-Objective Optimizer</h2><p>Which trade-off?</p></div></header>
+  <div class="split wide">
+    <div class="chart-wrap"><svg id="pareto" viewBox="0 0 640 430" aria-label="Pareto chart"></svg></div>
+    <div class="panel">
+      <div id="opt-detail" class="detail"></div>
+      <div class="pareto-box">
+        <b>What is the Pareto front?</b>
+        <p>A variant is <em>dominated</em> when another one is at least as good on every objective and better on one. The Pareto front keeps the variants that are not dominated: you cannot gain on one objective without losing on the other.</p>
+        <label class="switch"><input type="checkbox" id="opt-ghost"> Show a dominated variant (illustration)</label>
+      </div>
+      <div class="mini-viewer" id="opt-viewer"><img id="opt-img" src="frames/f097.webp" alt="Selected variant in the Heatmap"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · Evolution -->
+<section class="slide cream" id="s-evo" data-title="Evolution">
+  <header class="shead"><span class="badge">↻</span><div><h2>How our components evolved</h2><p>V03 → V05 → V06 (Hops)</p></div></header>
+  <div class="evo-tabs" id="evo-tabs">
+    <button class="on" data-v="0">V03 · first version</button>
+    <button data-v="1">V05 · simplified</button>
+    <button data-v="2">V06 · Hops</button>
+  </div>
+  <div class="split wide evo">
+    <div class="evo-img"><img id="evo-img" src="../docs/figures/construction-heatmap-canvas.png" alt="Heatmap component"><p id="evo-caption" class="caption"></p></div>
+    <div class="panel">
+      <p class="kicker">All 3 components together</p>
+      <div class="ports">
+        <div><b id="evo-in">24</b><span>inputs</span></div>
+        <div><b id="evo-out">33</b><span>outputs</span></div>
+      </div>
+      <p class="kicker">Per component</p>
+      <div class="portbars" id="evo-bars"></div>
+      <ul class="ticks" id="evo-points"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · Hops -->
+<section class="slide ink" id="s-hops" data-title="Hops">
+  <h2 class="center light">Powered by Hops</h2>
+  <p class="center lead light2">Grasshopper sends the inputs. Our Python server does the work.</p>
+  <svg id="hops-flow" viewBox="0 0 1200 260" aria-label="Grasshopper to server pipeline"></svg>
+  <div class="hops-row">
+    <div class="hops-card"><b>Endpoints</b><code>/pmi/engine</code><code>/pmi/heatmap</code><code>/pmi/optimizer</code></div>
+    <div class="hops-card"><b>Run it</b><code>python hops/pmi_hops.py</code><span>then open <code>PMI_Design_Intelligence_V06_Hops.gh</code></span></div>
+    <div class="hops-card status"><b>Live server</b><span id="srv" class="pill">checking…</span><button class="ghost light" id="srv-btn">Check again</button></div>
+  </div>
+</section>
+
+<!-- 9 · Videos -->
+<section class="slide cream" id="s-video" data-title="Videos">
+  <h2 class="center">The tool in use</h2>
+  <div class="videos">
+    <figure><video src="../docs/pmi-impact-motion.mp4" controls preload="metadata" poster="../docs/figures/v05/demo-cover.png"></video><figcaption>Motion overview · 68 s</figcaption></figure>
+    <figure><video src="../docs/demo.mp4" controls preload="metadata" poster="../docs/figures/v05/demo-cover.png"></video><figcaption>Rhino + Grasshopper demo · 1 min 37 s</figcaption></figure>
+  </div>
+</section>
+
+<!-- 10 · Limits -->
+<section class="slide cream" id="s-limits" data-title="Limits">
+  <h2 class="center">Limits, stated openly</h2>
+  <div class="limits">
+    <div class="lcard blue"><b>What it is</b><ul>
+      <li>Geometric propagation: volumes, overlaps, contacts</li>
+      <li>Exact gross volumes from closed IFC meshes</li>
+      <li>Exact growth for axis-aligned rectangular elements</li>
+      <li>Two-file comparison by GlobalId</li>
+      <li>Tested on a sample frame and a real duplex</li></ul></div>
+    <div class="lcard red"><b>What it is not</b><ul>
+      <li>No cost, carbon, duration, structural or reinforcement check</li>
+      <li>"Feasible" = geometric constraints met, not structurally valid</li>
+      <li>Overlaps sampled on a 2 cm lattice, contacts from bounding boxes</li>
+      <li>Large models (thousands of elements) take minutes</li>
+      <li>The Hops version needs the local server running</li></ul></div>
+  </div>
+</section>
+
+<!-- 11 · Thanks -->
+<section class="slide blue" id="s-end" data-title="Thanks">
+  <canvas class="floaters"></canvas>
+  <div class="hero">
+    <img class="logo" src="../docs/brand/pmi-logo-white.png" alt="PMI">
+    <h1 class="light">Thank you</h1>
+    <p class="lead light2">Questions welcome</p>
+    <a class="cta light" href="https://github.com/iaac-maai/PMI-Design-Intelligence" target="_blank" rel="noopener">github.com/iaac-maai/PMI-Design-Intelligence</a>
+    <p class="team light2">Ahmed Belahcen · Chloe Hraibeh · Nandini Rathod</p>
+  </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
