@@ -109,6 +109,27 @@ The Optimizer evaluates several sizes of the same selection with the Engine, kee
 
 Advanced inputs: `Objectives` (default: minimise `net_delta_m3`, maximise `plan_area_m2`), `Constraints` (e.g. `{"indirect": {"max": 4}}`), `Axes`, `Types`, `Toolkit`.
 
+## How the components evolved: V03 → V05 → V06
+
+The three components went through three stages. The port counts are the visible inputs and outputs of the three components together.
+
+| | V03: first version | V05: simplified | V06: Hops |
+|---|---|---|---|
+| Ports | **24 inputs · 33 outputs** | **11 inputs · 6 outputs** (extra ports hidden behind ⊕) | **16 inputs · 13 outputs** |
+| Model | Parametric frame generated from column sliders and JSON parameters | Any IFC file (IFC2X3, IFC4, IFC4X3) | Any IFC file |
+| Toolkit | Path typed by hand on every component | Found automatically next to the `.gh` file | Runs inside a local Python server |
+| Heatmap | 11 inputs, 13 outputs, 4 Custom Previews to wire | Draws in the viewport itself (display conduit) | Returns coloured meshes for one Custom Preview |
+| Code on the canvas | Python 3 script components | Python 3 script components | None: three Hops components call `hops/pmi_hops.py` |
+| Definition | [V03](grasshopper/PMI_Design_Intelligence_V03.gh) | [V05](grasshopper/PMI_Design_Intelligence_V05.gh) | [V06](grasshopper/PMI_Design_Intelligence_V06_Hops.gh) |
+
+The Heatmap at each stage:
+
+| V03 | V05 | V06 (Hops) |
+|---|---|---|
+| ![V03 Heatmap: 11 inputs and 13 outputs](docs/figures/construction-heatmap-canvas.png) | ![V05 Heatmap: 3 inputs and 1 output](docs/figures/v05/component-heatmap.png) | ![V06 Heatmap as a Hops component](docs/figures/v06/component-heatmap.png) |
+
+V05 removed most of the ports: one IFC path, a selection and a growth value replace the frame parameters, and the Heatmap draws its own preview. V06 moves the code off the canvas into a Hops server. Hops needs every input wired and returns geometry rather than drawing it, so V06 has a few more ports than V05.
+
 ## Hops version (V06)
 
 The three components also run as **Hops** components. Each Hops component calls a local Python server, [hops/pmi_hops.py](hops/pmi_hops.py), which runs the same toolkit and gives the same numbers.

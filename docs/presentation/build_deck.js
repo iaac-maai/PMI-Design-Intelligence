@@ -237,6 +237,32 @@ componentSlide("Multi-Objective Optimizer — which trade-off?", "../v06/compone
 pres.addSection({ title: "Chloe Hraibeh — How it works" });
 
 s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Chloe Hraibeh — How it works" });
+s.addText("How our components evolved: V03 → V05 → V06", { placeholder: "title" });
+const stages = [
+  ["V03 · first version", "24 inputs · 33 outputs", "../construction-heatmap-canvas.png", 1232 / 540, C.accent4,
+   ["Parametric frame only: column sliders + JSON", "Toolkit path typed on every component", "Heatmap alone: 11 in, 13 out, 4 previews"]],
+  ["V05 · simplified", "11 inputs · 6 outputs", "component-heatmap.png", 1496 / 401, C.accent3,
+   ["Any IFC: select by class, ID or GlobalId", "Toolkit found automatically, extras hidden (⊕)", "Heatmap draws in the viewport itself"]],
+  ["V06 · Hops", "16 inputs · 13 outputs", "../v06/component-heatmap.png", 758 / 330, C.background1,
+   ["No code on the canvas: 3 Hops components", "Logic in one Python server, pmi_hops.py", "Every input wired, so a few more ports"]],
+];
+stages.forEach(([head, count, img, aspect, fill, bullets], i) => {
+  const x = 0.5 + i * 3.08, w = 2.85;
+  card(s, x, 1.2, w, 3.72, fill);
+  text(s, head, { x: x + 0.15, y: 1.28, w: w - 0.3, h: 0.36, fontSize: 14, bold: true, color: C.accent1 });
+  text(s, count, { x: x + 0.15, y: 1.62, w: w - 0.3, h: 0.36, fontSize: 15, bold: true, color: C.accent2 });
+  const iw = Math.min(w - 0.3, 1.15 * aspect), ih = iw / aspect;
+  s.addImage({ path: FIG + img, x: x + (w - iw) / 2, y: 2.05 + (1.15 - ih) / 2, w: iw, h: ih,
+    objectName: name("figure"), altText: head + " Heatmap component on the canvas" });
+  text(s, bullets.map((b, j) => ({ text: b, options: { bullet: true, breakLine: j < bullets.length - 1 } })),
+    { x: x + 0.15, y: 3.35, w: w - 0.3, h: 1.5, fontSize: 10.5, color: C.text1, paraSpaceAfter: 4, valign: "top" });
+  if (i < 2) arrow(s, x + w + 0.02, 3.1, x + 3.06);
+});
+text(s, "Visible ports of the three components together. The pictures show the Heatmap at each stage.",
+  { x: 0.5, y: 4.96, w: 9.0, h: 0.22, fontSize: 9, italic: true, color: "6A7194" });
+s.addNotes("CHLOE (speaker 2). Our components went through three stages. V03 was the first version: it worked on a parametric frame we generated, with column sliders and JSON parameters. It had many ports: 24 inputs and 33 outputs across the three components. The Heatmap alone had 11 inputs and 13 outputs and needed four Custom Previews, and every component needed the toolkit path typed by hand. In V05 we simplified: any IFC file, selection by class or ID, the toolkit found automatically, advanced ports hidden, and the Heatmap drawing directly in the viewport. That brought the visible ports down to 11 inputs and 6 outputs. In V06, as asked, the components became Hops components: the canvas holds no code, the logic lives in one Python server. Hops needs every input wired and returns geometry for Custom Preview, so the count goes up a little, to 16 and 13, but the components themselves are much simpler.");
+
+s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Chloe Hraibeh — How it works" });
 s.addText("System architecture", { placeholder: "title" });
 const steps = [
   ["IFC file", "any schema, any unit", "your model"],
@@ -263,7 +289,7 @@ card(s, 0.5, 3.6, 4.9, 1.35, C.background1);
 text(s, "Optimizer loop", { x: 0.65, y: 3.7, w: 4.6, h: 0.4, fontSize: 14, bold: true, color: C.accent2 });
 text(s, "For each GrowValue: grow → evaluate → compare. Keep variants that meet the constraints, rank them on the objectives, and send the selected one to the Heatmap.",
   { x: 0.65, y: 4.1, w: 4.6, h: 0.8, fontSize: 11, color: C.text1 });
-s.addNotes("CHLOE (speaker 2). The architecture is a pipeline. ifcopenshell turns the IFC into triangle meshes in world coordinates, in metres, and we give each element a readable ID. The selection is grown by delta millimetres. Evaluate computes exact mesh volumes and samples overlaps. Compare classifies each element. The payload goes to the Heatmap, which returns the coloured meshes, labels and legend. The Optimizer repeats the same pipeline for several values. All of this runs in one Python toolkit, behind the three Hops components: next slide.");
+s.addNotes("CHLOE (speaker 2). Today the architecture is a pipeline. ifcopenshell turns the IFC into triangle meshes in world coordinates, in metres, and we give each element a readable ID. The selection is grown by delta millimetres. Evaluate computes exact mesh volumes and samples overlaps. Compare classifies each element. The payload goes to the Heatmap, which returns the coloured meshes, labels and legend. The Optimizer repeats the same pipeline for several values. All of this runs in one Python toolkit, behind the three Hops components: next slide.");
 
 s = pres.addSlide({ masterName: "PMI_LIGHT", sectionTitle: "Chloe Hraibeh — How it works" });
 s.addText("Hops: Grasshopper calls our Python server", { placeholder: "title" });
