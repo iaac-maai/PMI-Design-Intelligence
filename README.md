@@ -39,6 +39,7 @@ flowchart LR
 | Layer | Files | Role |
 |---|---|---|
 | Grasshopper components | [components/](components/) | Thin Python 3 scripts: read inputs, call the toolkit, report errors in plain English |
+| Hops server (V06) | [hops/pmi_hops.py](hops/pmi_hops.py) | The same three components as Hops endpoints: Grasshopper calls a local CPython server |
 | Toolkit | [toolkit/ifc_impact.py](toolkit/ifc_impact.py) | IFC loading, element growth, mesh volumes, voxel-sampled overlaps, contacts, variants and Pareto |
 | | [toolkit/design_impact.py](toolkit/design_impact.py) | Comparison rows and payload schema `pmi.design_geometry.v1` |
 | | [toolkit/construction_heatmap.py](toolkit/construction_heatmap.py) | Payload validation, colour modes and legend |
@@ -108,6 +109,18 @@ The Optimizer evaluates several sizes of the same selection with the Engine, kee
 
 Advanced inputs: `Objectives` (default: minimise `net_delta_m3`, maximise `plan_area_m2`), `Constraints` (e.g. `{"indirect": {"max": 4}}`), `Axes`, `Types`, `Toolkit`.
 
+## Hops version (V06)
+
+The three components also run as **Hops** components. Each Hops component calls a local Python server, [hops/pmi_hops.py](hops/pmi_hops.py), which runs the same toolkit and gives the same numbers.
+
+![V06: the Hops Heatmap result in Rhino](docs/figures/v06/hops-viewport.png)
+
+1. `python -m pip install -r hops/requirements.txt`
+2. `python hops/pmi_hops.py`: keep this window open.
+3. Open [grasshopper/PMI_Design_Intelligence_V06_Hops.gh](grasshopper/PMI_Design_Intelligence_V06_Hops.gh) in Rhino 8 with Hops installed.
+
+Endpoints: `/pmi/engine`, `/pmi/heatmap` and `/pmi/optimizer` on `http://127.0.0.1:5000`. See [hops/README.md](hops/README.md) for the inputs and outputs.
+
 ## Install
 
 1. Download or clone this repository and keep the folder structure. The `.gh` file finds `toolkit/` by itself.
@@ -162,7 +175,8 @@ The [component guide](docs/component-wiring.md) lists every port, its default an
 ```
 components/    Grasshopper Python 3 scripts (V05) and the matching .ghuser objects
 toolkit/       Python toolkit used by the components, plus samples/
-grasshopper/   PMI_Design_Intelligence_V05.gh (current), V04 and V03 (parametric frame, kept as fallback)
+grasshopper/   PMI_Design_Intelligence_V06_Hops.gh (Hops), V05.gh (script components), V04 and V03 (fallback)
+hops/          Hops server: pmi_hops.py exposes the three components as Hops endpoints
 ifc/           Separate IFC revision viewer (change detection, mesh export, bake)
 docs/          Component guide, demo video, video script, figures, the PMI logo (docs/brand/) and the final presentation (docs/presentation/)
 ```

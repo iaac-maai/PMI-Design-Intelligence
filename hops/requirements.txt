@@ -1,0 +1,5 @@
+ghhops-server>=1.5
+flask
+rhino3dm==8.17.0
+ifcopenshell>=0.8
+numpy
